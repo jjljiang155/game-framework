@@ -99,21 +99,6 @@ namespace SampleGame {
         }
 
         /// <summary>
-        /// 汎用アクションの再生
-        /// </summary>
-        public async UniTask PlayGeneralActionAsync(IActionData actionData, CancellationToken ct) {
-            ct.ThrowIfCancellationRequested();
-            
-            await PlayActionAsync(PlayActionRoutine(actionData, _actionScope), () => {
-                if (Body.IsValid) {
-                    // 状態を戻す
-                    var motionController = Body.GetController<MotionController>();
-                    motionController.Player.Change(_basePlayableProvider, 0.2f);
-                }
-            }, ct);
-        }
-
-        /// <summary>
         /// ダメージの再生
         /// </summary>
         public async UniTask DamageAsync(int damageIndex, CancellationToken ct) {
@@ -202,37 +187,6 @@ namespace SampleGame {
             ct.Register(CancelAction);
 
             await UniTask.WaitUntil(() => coroutine.IsDone, cancellationToken: ct);
-        }
-
-        /// <summary>
-        /// アクションの再生
-        /// </summary>
-        private IEnumerator PlayActionRoutine(IActionData actionData, IScope cancelScope) {
-            if (actionData.Controller == null) {
-                Debug.LogWarning("Not found action controller.");
-                yield break;
-            }
-
-            // アクション専用のControllerに変更
-            var motionController = Body.GetController<MotionController>();
-            motionController.Player.Change(actionData.Controller, 0.2f);
-            
-            // Sequence再生
-            var sequenceHandle = default(SequenceHandle);
-            if (actionData.SequenceClip != null) {
-                sequenceHandle = _sequenceController.Play(actionData.SequenceClip);
-            }
-
-            // 最終アクションが終わるまで待つ
-            yield return WaitCycleRoutine("LastAction", 1, cancelScope);
-
-            // 元のControllerに戻す
-            motionController.Player.Change(_basePlayableProvider, 0.2f);
-            
-            // Sequence完了を待つ
-            while (!sequenceHandle.IsDone) {
-                yield return null;
-            }
         }
 
         /// <summary>

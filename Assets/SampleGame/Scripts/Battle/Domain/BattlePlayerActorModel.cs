@@ -8,7 +8,6 @@ namespace SampleGame.Battle {
     /// </summary>
     public class BattlePlayerActorModel : AutoIdModel<BattlePlayerActorModel> {
         public PlayerActorSetupData Setup { get; private set; }
-        public PlayerActorActionData[] GeneralActions { get; private set; }
 
         public event Action<BattlePlayerActorModel> OnUpdated;
 
@@ -21,9 +20,8 @@ namespace SampleGame.Battle {
         /// <summary>
         /// 値の更新
         /// </summary>
-        public void Update(PlayerActorSetupData setupData, PlayerActorActionData[] generalActionDataList) {
+        public void Update(PlayerActorSetupData setupData) {
             Setup = setupData;
-            GeneralActions = generalActionDataList;
             OnUpdated?.Invoke(this);
         }
         

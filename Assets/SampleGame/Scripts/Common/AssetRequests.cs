@@ -152,18 +152,6 @@ namespace SampleGame {
     }
 
     /// <summary>
-    /// PlayerActorActionDataのAssetRequest
-    /// </summary>
-    public class PlayerActorActionDataAssetRequest : ActorAssetRequest<PlayerActorActionData> {
-        public override string Address { get; }
-        
-        public PlayerActorActionDataAssetRequest(string assetKey) {
-            var actorId = assetKey.Substring(0, "pl000".Length);
-            Address = GetPath($"Player/{actorId}/Actions/dat_player_actor_action_{assetKey}.asset");
-        }
-    }
-
-    /// <summary>
     /// フィールドシーン用のAssetRequest
     /// </summary>
     public class FieldSceneAssetRequest : SceneAssetRequest {

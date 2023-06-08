@@ -85,18 +85,18 @@ namespace SampleGame.Battle {
         }
 
         /// <summary>
-        /// 汎用アクション実行
+        /// アクション実行
         /// </summary>
-        public void GeneralAction(int index) {
+        public void PlayAction(int index) {
             if (IsDead) {
                 return;
             }
 
-            if (index < 0 || index >= ActorModel.GeneralActions.Length) {
-                return;
-            }
-            
-            OnAttackEvent?.Invoke((this, ActorModel.GeneralActions[index], index));
+            // if (index < 0 || index >= ActorModel.GeneralActions.Length) {
+            //     return;
+            // }
+            //
+            // OnAttackEvent?.Invoke((this, ActorModel.GeneralActions[index], index));
         }
 
         /// <summary>

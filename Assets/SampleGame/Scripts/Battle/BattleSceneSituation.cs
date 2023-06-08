@@ -94,18 +94,16 @@ namespace SampleGame {
             // 読み込み処理
             var playerMaster = default(BattlePlayerMasterData);
             var playerActorSetup = default(PlayerActorSetupData);
-            var playerActionDataList = default(PlayerActorActionData[]);
             var uniTask = LoadPlayerMasterAsync("pl001", scope, ct)
                 .ContinueWith(tuple => {
                     playerMaster = tuple.Item1;
                     playerActorSetup = tuple.Item2;
-                    playerActionDataList = tuple.Item3;
                 });
             yield return uniTask.ToCoroutine();
             
             // PlayerModelの初期化
             battleModel.PlayerModel.Update(playerMaster.name, playerMaster.assetKey, playerMaster.healthMax);
-            battleModel.PlayerModel.ActorModel.Update(playerActorSetup, playerActionDataList);
+            battleModel.PlayerModel.ActorModel.Update(playerActorSetup);
             
             // CameraManagerの初期化
             var cameraManager = Services.Get<CameraManager>();
@@ -219,14 +217,13 @@ namespace SampleGame {
         /// <summary>
         /// PlayerMasterの読み込み
         /// </summary>
-        private async UniTask<(BattlePlayerMasterData, PlayerActorSetupData, PlayerActorActionData[])> LoadPlayerMasterAsync(string playerId, IScope unloadScope, CancellationToken ct) {
+        private async UniTask<(BattlePlayerMasterData, PlayerActorSetupData)> LoadPlayerMasterAsync(string playerId, IScope unloadScope, CancellationToken ct) {
             // マスター本体の読み込み
             var masterData = 
                 await new BattlePlayerMasterDataAssetRequest(playerId)
                     .LoadAsync(unloadScope, ct);
 
             var setupData = default(PlayerActorSetupData);
-            var actionDataList = new PlayerActorActionData[masterData.playerActorGeneralActionDataIds.Length];
 
             var tasks = new List<UniTask>();
             // Actor初期化用データ読み込み
@@ -234,17 +231,8 @@ namespace SampleGame {
                 .LoadAsync(unloadScope, ct)
                 .ContinueWith(x => setupData = x));
 
-            // ActionData読み込み
-            tasks.AddRange(masterData.playerActorGeneralActionDataIds
-                .Select((x, i) => new PlayerActorActionDataAssetRequest(x)
-                    .LoadAsync(unloadScope, ct)
-                    .ContinueWith(actionData => {
-                        actionDataList[i] = actionData;
-                    })
-                ));
-
             await UniTask.WhenAll(tasks);
-            return (masterData, setupData, actionDataList);
+            return (masterData, setupData);
         }
     }
 }

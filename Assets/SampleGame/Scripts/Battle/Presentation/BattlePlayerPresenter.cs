@@ -57,7 +57,7 @@ namespace SampleGame.Battle {
             _model.OnAttackEventAsObservable()
                 .TakeUntil(scope)
                 .Subscribe(x => {
-                    _actor.PlayGeneralActionAsync(x.Item2, ct).Forget();
+                    //_actor.PlayGeneralActionAsync(x.Item2, ct).Forget();
                 });
             
             // ダメージ再生
@@ -74,12 +74,12 @@ namespace SampleGame.Battle {
 
             //-- 入力系
             // 攻撃
-            var actions = _model.ActorModel.GeneralActions;
-            input.AttackSubject
-                .TakeUntil(scope)
-                .Subscribe(_ => {
-                    _model.GeneralAction(Random.Range(0, actions.Length));
-                });
+            // var actions = _model.ActorModel.GeneralActions;
+            // input.AttackSubject
+            //     .TakeUntil(scope)
+            //     .Subscribe(_ => {
+            //         _model.PlayAction(Random.Range(0, actions.Length));
+            //     });
 
             // ジャンプ
             input.JumpSubject
@@ -110,7 +110,7 @@ namespace SampleGame.Battle {
             // テスト用アクション入力
             for (var i = 0; i < 9; i++) {
                 if (Keyboard.current[Key.Digit1 + i].wasPressedThisFrame) {
-                    _model.GeneralAction(i);
+                    _model.PlayAction(i);
                 }
             }
 

@@ -7,9 +7,9 @@ using GameFramework.ActorSystems;
 
 namespace SampleGame {
     /// <summary>
-    /// エンティティ用のUtility
+    /// Actor用のUtility
     /// </summary>
-    public static class EntityExtensions {
+    public static class ActorExtensions {
         /// <summary>
         /// 基本的なEntityの初期化処理
         /// </summary>
