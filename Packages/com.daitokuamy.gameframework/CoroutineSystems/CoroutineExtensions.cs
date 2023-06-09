@@ -87,6 +87,8 @@ namespace GameFramework.CoroutineSystems {
                 completionSource.TrySetCanceled(cancellationToken);
                 return completionSource.Task;
             }
+            
+            cancellationToken.Register(() => completionSource.TrySetCanceled());
 
             source.StartCoroutine(enumerator, () => { completionSource.TrySetResult(); },
                 () => { completionSource.TrySetCanceled(); },
