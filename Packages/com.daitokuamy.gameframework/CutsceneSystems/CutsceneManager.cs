@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GameFramework.Core;
@@ -17,12 +18,18 @@ namespace GameFramework.CutsceneSystems {
         /// <summary>
         /// 再生管理用ハンドル
         /// </summary>
-        public struct Handle : IDisposable {
+        public struct Handle : IDisposable, IProcess {
             // 再生中の情報
             private PlayingInfo _playingInfo;
 
             // 再生中か
             public bool IsPlaying => _playingInfo != null && _playingInfo.IsPlaying();
+            // 未使用
+            object IEnumerator.Current => null;
+            // 完了しているか
+            bool IProcess.IsDone => !IsPlaying;
+            // エラー
+            Exception IProcess.Exception => null;
 
             /// <summary>
             /// コンストラクタ
@@ -82,6 +89,19 @@ namespace GameFramework.CutsceneSystems {
 
                 _playingInfo.Dispose();
                 _playingInfo = null;
+            }
+
+            /// <summary>
+            /// 継続実行するか
+            /// </summary>
+            bool IEnumerator.MoveNext() {
+                return IsPlaying;
+            }
+
+            /// <summary>
+            /// 未使用
+            /// </summary>
+            void IEnumerator.Reset() {
             }
         }
 
