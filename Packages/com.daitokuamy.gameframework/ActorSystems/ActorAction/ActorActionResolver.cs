@@ -1,0 +1,126 @@
+using System.Collections;
+using GameFramework.Core;
+
+namespace GameFramework.ActorSystems {
+    /// <summary>
+    /// ActorAction再生用のインターフェース
+    /// </summary>
+    public interface IActorActionResolver {
+        /// <summary>再生中か</summary>
+        bool IsPlaying { get; }
+
+        /// <summary>
+        /// 初期化処理
+        /// </summary>
+        void Initialize(LayeredTime layeredTime);
+        
+        /// <summary>
+        /// ActorActionを再生可能か
+        /// </summary>
+        bool CheckActionable(IActorAction action);
+        
+        /// <summary>
+        /// ActorActionを再生可能か
+        /// </summary>
+        bool CheckActionable<T>()
+            where T : IActorAction;
+
+        /// <summary>
+        /// Actionの再生ルーチン
+        /// </summary>
+        IEnumerator PlayActionRoutine(IActorAction rawAction, object[] args);
+
+        /// <summary>
+        /// Actionの停止
+        /// </summary>
+        void StopAction();
+    }
+    
+    /// <summary>
+    /// ActorAction再生制御用クラス基底
+    /// </summary>
+    public abstract class ActorActionResolver<TActorAction> : IActorActionResolver
+        where TActorAction : class, IActorAction {
+        private bool _initialized;
+        private bool _isPlaying;
+        
+        /// <summary>時間管理用</summary>
+        protected LayeredTime LayeredTime { get; private set; }
+
+        /// <summary>再生中か</summary>
+        bool IActorActionResolver.IsPlaying => _isPlaying;
+        
+        /// <summary>
+        /// ActorActionを再生可能か
+        /// </summary>
+        bool IActorActionResolver.CheckActionable(IActorAction action) {
+            return action is TActorAction;
+        }
+
+        /// <summary>
+        /// ActorActionを再生可能か
+        /// </summary>
+        bool IActorActionResolver.CheckActionable<T>() {
+            var type = typeof(T);
+            var selfType = typeof(TActorAction);
+            return type == selfType || type.IsSubclassOf(selfType);
+        }
+
+        /// <summary>
+        /// 初期化処理
+        /// </summary>
+        void IActorActionResolver.Initialize(LayeredTime layeredTime) {
+            if (_initialized) {
+                return;
+            }
+            
+            _initialized = true;
+            LayeredTime = layeredTime;
+        }
+
+        /// <summary>
+        /// Actionの再生ルーチン
+        /// </summary>
+        IEnumerator IActorActionResolver.PlayActionRoutine(IActorAction rawAction, object[] args) {
+            if (_isPlaying) {
+                ((IActorActionResolver)this).StopAction();
+            }
+            
+            var action = rawAction as TActorAction;
+            if (action == null) {
+                yield break;
+            }
+
+            _isPlaying = true;
+            
+            // Actionの再生
+            yield return PlayActionRoutineInternal(action, args);
+
+            _isPlaying = false;
+        }
+        
+        /// <summary>
+        /// アクションの停止
+        /// </summary>
+        void IActorActionResolver.StopAction(){
+            if (!_isPlaying) {
+                return;
+            }
+
+            StopActionInternal();
+        }
+
+        /// <summary>
+        /// アクションクリップの再生コルーチン
+        /// </summary>
+        protected virtual IEnumerator PlayActionRoutineInternal(TActorAction action, object[] args) {
+            yield break;
+        }
+
+        /// <summary>
+        /// アクションの再生コルーチン
+        /// </summary>
+        protected virtual void StopActionInternal() {
+        }
+    }
+}
