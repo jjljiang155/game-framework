@@ -24,6 +24,8 @@ namespace GameFramework.BodySystems {
             public Transform[] targetBones = Array.Empty<Transform>();
         }
 
+        [Tooltip("結合時に使用する骨のRoot(未指定だと結合元のRootと同名な物が使われる)")]
+        public Transform boneRoot;
         [Tooltip("メッシュ結合時にユニーク制御する骨情報")]
         public UniqueBoneInfo[] uniqueBoneInfos = Array.Empty<UniqueBoneInfo>();
     }

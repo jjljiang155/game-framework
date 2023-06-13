@@ -19,7 +19,7 @@ namespace GameFramework.BodySystems {
         // 依存コンポーネント
         private Animator _animator;
         private BoneController _boneController;
-        
+
         // メッシュを追加する場所
         private Transform _additiveMeshRoot;
         // 追加したメッシュの情報
@@ -62,7 +62,7 @@ namespace GameFramework.BodySystems {
         protected override void InitializeInternal() {
             _animator = Body.GetComponent<Animator>();
             _boneController = Body.GetController<BoneController>();
-            
+
             // 追加Mesh用の箱を作る
             _additiveMeshRoot = new GameObject("AdditiveMeshRoot").transform;
             _additiveMeshRoot.gameObject.layer = Body.GameObject.layer;
@@ -169,7 +169,7 @@ namespace GameFramework.BodySystems {
             if (_boneController == null || _boneController.BoneRoot == null) {
                 return null;
             }
-            
+
             if (bone == null) {
                 return null;
             }
@@ -194,12 +194,22 @@ namespace GameFramework.BodySystems {
             // メッシュパーツ情報
             var meshParts = target.GetComponent<MeshParts>();
 
+            // 対象の骨のRootを取得
+            var root = meshParts != null ? meshParts.boneRoot : null;
+            if (root == null) {
+                root = FindTransform(target.transform, _boneController.BoneRoot.name);
+            }
+
+            if (root == null) {
+                Debug.LogWarning($"Not found root bone. {target.name}");
+                return Array.Empty<Transform>();
+            }
+
             // 既に存在する骨の列挙
             var currentBones = _boneController.BoneRoot.GetComponentsInChildren<Transform>()
                 .ToDictionary(x => x.name, x => x);
 
             // 対象の情報取得
-            var root = FindTransform(target.transform, _boneController.BoneRoot.name);
             var rootName = root.name;
             var renderers = target.GetComponentsInChildren<SkinnedMeshRenderer>(true);
 
@@ -257,7 +267,7 @@ namespace GameFramework.BodySystems {
                 if (targetBone == null) {
                     return null;
                 }
-                
+
                 // Root骨だった場合、直下の骨名の親を置き換え対象にする
                 if (targetBone.name == rootName) {
                     if (targetBone.childCount > 0) {
