@@ -39,13 +39,14 @@ namespace SampleGame.ModelViewer.Editor {
                     // 検索フィルタ
                     _filter = _searchField.OnToolbarGUI(_filter);
                     var filteredItems = items
-                        .Where(x => {
+                        .Select((x, i) => (x, i))
+                        .Where(pair => {
                             if (string.IsNullOrEmpty(_filter)) {
                                 return true;
                             }
 
                             var splitFilters = _filter.Split(" ");
-                            var name = itemToName.Invoke(x);
+                            var name = itemToName.Invoke(pair.x);
                             foreach (var filter in splitFilters) {
                                 if (!name.Contains(filter)) {
                                     return false;
@@ -59,7 +60,7 @@ namespace SampleGame.ModelViewer.Editor {
                     // 項目描画
                     using (var scope = new EditorGUILayout.ScrollViewScope(_scroll, "Box")) {
                         for (var i = 0; i < filteredItems.Length; i++) {
-                            onGUIElement.Invoke(filteredItems[i], i);
+                            onGUIElement.Invoke(filteredItems[i].x, filteredItems[i].i);
                         }
 
                         _scroll = scope.scrollPosition;
