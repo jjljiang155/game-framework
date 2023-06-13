@@ -21,7 +21,6 @@ namespace SampleGame {
         /// 強制的に環境を上書きする(Debug用)
         /// </summary>
         public void ApplyEnvironment() {
-            
             if (_handle.IsValid) {
                 var context = _data.CreateContext();
                 context.Sun = _sun;
@@ -34,7 +33,7 @@ namespace SampleGame {
             else {
                 var manager = Services.Get<EnvironmentManager>();
                 if (manager != null) {
-                    manager.SetDirty();
+                    manager.ForceApply();
                 }
                 else {
                     var resolver = (IEnvironmentResolver)new EnvironmentResolver();
