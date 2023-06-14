@@ -129,42 +129,56 @@ namespace GameFramework.CameraSystems {
             }
         }
 
+        /// <summary>
+        /// カメラグループ情報
+        /// </summary>
+        private class CameraGroupInfo {
+            public CameraGroup cameraGroup;
+            public Dictionary<string, CameraHandler> handlers = new();
+        }
+
         [SerializeField, Tooltip("仮想カメラ用のBrain")]
         private CinemachineBrain _brain;
-
         [SerializeField, Tooltip("仮想カメラを配置しているRootObject")]
         private GameObject _virtualCameraRoot;
-
         [SerializeField, Tooltip("仮想カメラの基準Transformを配置しているRootObject")]
         private GameObject _targetPointRoot;
-
         [SerializeField, Tooltip("デフォルトで使用するカメラ名")]
         private string _defaultCameraName = "Default";
 
         // 初期化済みフラグ
         private bool _initialized;
-
         // 廃棄済みフラグ
         private bool _disposed;
-
         // Brainの初期状態のUpdateMethod
         private CinemachineBrain.UpdateMethod _defaultUpdateMethod;
-
         // カメラハンドリング用情報
         private Dictionary<string, CameraHandler> _cameraHandlers = new();
-
         // 基準Transform
         private Dictionary<string, Transform> _targetPoints = new();
+        
+        // カメラグループ情報
+        private Dictionary<string, CameraGroupInfo> _cameraGroupInfos = new();
 
         // カメラブレンド情報
         private Dictionary<ICinemachineCamera, CameraBlend> _toCameraBlends = new();
         private Dictionary<ICinemachineCamera, CameraBlend> _fromCameraBlends = new();
 
-        // 出力先のカメラ
+        /// <summary>出力カメラ</summary>
         public Camera OutputCamera => _brain != null ? _brain.OutputCamera : null;
-
-        // LayeredTime
+        /// <summary>更新時間コントロール用</summary>
         public LayeredTime LayeredTime { get; private set; } = new LayeredTime();
+
+        /// <summary>
+        /// カメラのアクティブ化(参照カウンタ有)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">アクティブ化するカメラ名</param>
+        /// <param name="blendDefinition">上書き用ブレンド設定</param>
+        public void Activate(string groupKey, string cameraName, CinemachineBlendDefinition blendDefinition) {
+            Initialize();
+            ActivateInternal(groupKey, cameraName, new CameraBlend(blendDefinition), false);
+        }
 
         /// <summary>
         /// カメラのアクティブ化(参照カウンタ有)
@@ -172,8 +186,18 @@ namespace GameFramework.CameraSystems {
         /// <param name="cameraName">アクティブ化するカメラ名</param>
         /// <param name="blendDefinition">上書き用ブレンド設定</param>
         public void Activate(string cameraName, CinemachineBlendDefinition blendDefinition) {
+            Activate(null, cameraName, blendDefinition);
+        }
+
+        /// <summary>
+        /// カメラのアクティブ化(参照カウンタなし)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">アクティブ化するカメラ名</param>
+        /// <param name="blendDefinition">上書き用ブレンド設定</param>
+        public void ForceActivate(string groupKey, string cameraName, CinemachineBlendDefinition blendDefinition) {
             Initialize();
-            ActivateInternal(cameraName, new CameraBlend(blendDefinition), false);
+            ActivateInternal(groupKey, cameraName, new CameraBlend(blendDefinition), true);
         }
 
         /// <summary>
@@ -182,8 +206,17 @@ namespace GameFramework.CameraSystems {
         /// <param name="cameraName">アクティブ化するカメラ名</param>
         /// <param name="blendDefinition">上書き用ブレンド設定</param>
         public void ForceActivate(string cameraName, CinemachineBlendDefinition blendDefinition) {
+            ForceActivate(null, cameraName, blendDefinition);
+        }
+
+        /// <summary>
+        /// カメラのアクティブ化(参照カウンタ有)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">アクティブ化するカメラ名</param>
+        public void Activate(string groupKey, string cameraName) {
             Initialize();
-            ActivateInternal(cameraName, new CameraBlend(blendDefinition), true);
+            ActivateInternal(groupKey, cameraName, null, false);
         }
 
         /// <summary>
@@ -191,8 +224,17 @@ namespace GameFramework.CameraSystems {
         /// </summary>
         /// <param name="cameraName">アクティブ化するカメラ名</param>
         public void Activate(string cameraName) {
+            Activate(null, cameraName);
+        }
+
+        /// <summary>
+        /// カメラのアクティブ化(参照カウンタなし)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">アクティブ化するカメラ名</param>
+        public void ForceActivate(string groupKey, string cameraName) {
             Initialize();
-            ActivateInternal(cameraName, null, false);
+            ActivateInternal(groupKey, cameraName, null, true);
         }
 
         /// <summary>
@@ -200,8 +242,18 @@ namespace GameFramework.CameraSystems {
         /// </summary>
         /// <param name="cameraName">アクティブ化するカメラ名</param>
         public void ForceActivate(string cameraName) {
+            ForceActivate(null, cameraName);
+        }
+
+        /// <summary>
+        /// カメラの非アクティブ化(参照カウンタ有)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">非アクティブ化するカメラ名</param>
+        /// <param name="blendDefinition">上書き用ブレンド設定</param>
+        public void Deactivate(string groupKey, string cameraName, CinemachineBlendDefinition blendDefinition) {
             Initialize();
-            ActivateInternal(cameraName, null, true);
+            DeactivateInternal(groupKey, cameraName, new CameraBlend(blendDefinition), false);
         }
 
         /// <summary>
@@ -210,8 +262,18 @@ namespace GameFramework.CameraSystems {
         /// <param name="cameraName">非アクティブ化するカメラ名</param>
         /// <param name="blendDefinition">上書き用ブレンド設定</param>
         public void Deactivate(string cameraName, CinemachineBlendDefinition blendDefinition) {
+            Deactivate(null, cameraName, blendDefinition);
+        }
+
+        /// <summary>
+        /// カメラの非アクティブ化(参照カウンタなし)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">非アクティブ化するカメラ名</param>
+        /// <param name="blendDefinition">上書き用ブレンド設定</param>
+        public void ForceDeactivate(string groupKey, string cameraName, CinemachineBlendDefinition blendDefinition) {
             Initialize();
-            DeactivateInternal(cameraName, new CameraBlend(blendDefinition), false);
+            DeactivateInternal(groupKey, cameraName, new CameraBlend(blendDefinition), true);
         }
 
         /// <summary>
@@ -220,8 +282,17 @@ namespace GameFramework.CameraSystems {
         /// <param name="cameraName">非アクティブ化するカメラ名</param>
         /// <param name="blendDefinition">上書き用ブレンド設定</param>
         public void ForceDeactivate(string cameraName, CinemachineBlendDefinition blendDefinition) {
+            ForceDeactivate(null, cameraName, blendDefinition);
+        }
+
+        /// <summary>
+        /// カメラの非アクティブ化(参照カウンタ有)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">非アクティブ化するカメラ名</param>
+        public void Deactivate(string groupKey, string cameraName) {
             Initialize();
-            DeactivateInternal(cameraName, new CameraBlend(blendDefinition), true);
+            DeactivateInternal(groupKey, cameraName, null, false);
         }
 
         /// <summary>
@@ -229,8 +300,17 @@ namespace GameFramework.CameraSystems {
         /// </summary>
         /// <param name="cameraName">非アクティブ化するカメラ名</param>
         public void Deactivate(string cameraName) {
+            Deactivate(null, cameraName);
+        }
+
+        /// <summary>
+        /// カメラの非アクティブ化(参照カウンタなし)
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">非アクティブ化するカメラ名</param>
+        public void ForceDeactivate(string groupKey, string cameraName) {
             Initialize();
-            DeactivateInternal(cameraName, null, false);
+            DeactivateInternal(groupKey, cameraName, null, true);
         }
 
         /// <summary>
@@ -238,8 +318,23 @@ namespace GameFramework.CameraSystems {
         /// </summary>
         /// <param name="cameraName">非アクティブ化するカメラ名</param>
         public void ForceDeactivate(string cameraName) {
+            ForceDeactivate(null, cameraName);
+        }
+
+        /// <summary>
+        /// カメラのアクティブ状態をチェック
+        /// </summary>
+        /// <param name="groupKey">CameraGroupとして登録したキー</param>
+        /// <param name="cameraName">カメラ名</param>
+        public bool CheckActivate(string groupKey, string cameraName) {
             Initialize();
-            DeactivateInternal(cameraName, null, true);
+
+            var handlers = GetCameraHandlers(groupKey);
+            if (!handlers.TryGetValue(cameraName, out var handler)) {
+                return false;
+            }
+
+            return handler.CheckActivate();
         }
 
         /// <summary>
@@ -247,13 +342,73 @@ namespace GameFramework.CameraSystems {
         /// </summary>
         /// <param name="cameraName">カメラ名</param>
         public bool CheckActivate(string cameraName) {
+            return CheckActivate(null, cameraName);
+        }
+
+        /// <summary>
+        /// CameraGroupの登録
+        /// </summary>
+        /// <param name="prefab">CameraGroupを含むPrefab</param>
+        public void RegisterCameraGroup(GameObject prefab) {
             Initialize();
-
-            if (!_cameraHandlers.TryGetValue(cameraName, out var handler)) {
-                return false;
+            
+            if (prefab == null) {
+                Debug.LogError("Camera group prefab is null");
+                return;
             }
+            
+            var instance = Instantiate(prefab, _virtualCameraRoot.transform, false);
+            var cameraGroup = instance.GetComponent<CameraGroup>();
+            if (cameraGroup == null || cameraGroup.CameraRoot == null) {
+                Destroy(instance);
+                Debug.LogError($"Invalid camera group. [{prefab.name}]");
+                return;
+            }
+            
+            // カメラグループの登録
+            if (_cameraGroupInfos.ContainsKey(cameraGroup.Key)) {
+                // すでにあった場合は登録解除して上書き
+                UnregisterCameraGroup(cameraGroup.Key);
+            }
+            
+            // 登録処理
+            var groupInfo = new CameraGroupInfo();
+            groupInfo.cameraGroup = cameraGroup;
+            
+            // CameraHandlerの生成
+            CreateCameraHandlersInternal(groupInfo.handlers, cameraGroup.CameraRoot.transform);
+        }
 
-            return handler.CheckActivate();
+        /// <summary>
+        /// カメラグループの登録解除
+        /// </summary>
+        public void UnregisterCameraGroup(string key) {
+            Initialize();
+            
+            if (_cameraGroupInfos.TryGetValue(key, out var info)) {
+                ClearCameraHandlersInternal(info.handlers);
+                _cameraGroupInfos.Remove(key);
+            }
+        }
+
+        /// <summary>
+        /// カメラグループの登録解除
+        /// </summary>
+        public void UnregisterCameraGroup(GameObject prefab) {
+            Initialize();
+            
+            if (prefab == null) {
+                Debug.LogError("Camera group prefab is null");
+                return;
+            }
+            
+            var cameraGroup = prefab.GetComponent<CameraGroup>();
+            if (cameraGroup == null) {
+                Debug.LogError($"Not found camera group. [{prefab.name}]");
+                return;
+            }
+            
+            UnregisterCameraGroup(cameraGroup.Key);
         }
 
         /// <summary>
@@ -330,13 +485,15 @@ namespace GameFramework.CameraSystems {
             _brain.m_UpdateMethod = _defaultUpdateMethod;
 
             // カメラ情報を廃棄
-            foreach (var pair in _cameraHandlers) {
-                pair.Value.Dispose();
+            foreach (var info in _cameraGroupInfos) {
+                ClearCameraHandlersInternal(info.Value.handlers);
             }
-
-            _cameraHandlers.Clear();
-            _targetPoints.Clear();
+            _cameraGroupInfos.Clear();
             
+            ClearCameraHandlersInternal(_cameraHandlers);
+            
+            _targetPoints.Clear();
+
             LayeredTime.Dispose();
         }
 
@@ -386,8 +543,10 @@ namespace GameFramework.CameraSystems {
         /// <summary>
         /// カメラのアクティブ化
         /// </summary>
-        private void ActivateInternal(string cameraName, CameraBlend cameraBlend, bool force) {
-            if (!_cameraHandlers.TryGetValue(cameraName, out var handler)) {
+        private void ActivateInternal(string groupKey, string cameraName, CameraBlend cameraBlend, bool force) {
+            var handlers = GetCameraHandlers(groupKey);
+            
+            if (!handlers.TryGetValue(cameraName, out var handler)) {
                 return;
             }
 
@@ -399,8 +558,10 @@ namespace GameFramework.CameraSystems {
         /// <summary>
         /// カメラの非アクティブ化
         /// </summary>
-        private void DeactivateInternal(string cameraName, CameraBlend cameraBlend, bool force) {
-            if (!_cameraHandlers.TryGetValue(cameraName, out var handler)) {
+        private void DeactivateInternal(string groupKey, string cameraName, CameraBlend cameraBlend, bool force) {
+            var handlers = GetCameraHandlers(groupKey);
+            
+            if (!handlers.TryGetValue(cameraName, out var handler)) {
                 return;
             }
 
@@ -410,25 +571,47 @@ namespace GameFramework.CameraSystems {
         }
 
         /// <summary>
+        /// カメラハンドラー格納用Dictionaryの取得
+        /// </summary>
+        private Dictionary<string, CameraHandler> GetCameraHandlers(string groupKey) {
+            if (string.IsNullOrEmpty(groupKey)) {
+                return _cameraHandlers;
+            }
+
+            if (_cameraGroupInfos.TryGetValue(groupKey, out var info)) {
+                return info.handlers;
+            }
+
+            return new();
+        }
+
+        /// <summary>
         /// カメラ制御用ハンドラーの生成
         /// </summary>
         private void CreateCameraHandlers() {
-            _cameraHandlers.Clear();
-
             if (_virtualCameraRoot == null) {
                 Debug.LogWarning("Not found virtual camera root.");
                 return;
             }
 
-            // 1階層下の仮想カメラを元にカメラ情報を構築
-            foreach (Transform child in _virtualCameraRoot.transform) {
+            // CameraHandlerの生成
+            CreateCameraHandlersInternal(_cameraHandlers, _virtualCameraRoot.transform);
+        }
+
+        /// <summary>
+        /// CameraHandlerの生成
+        /// </summary>
+        private void CreateCameraHandlersInternal(Dictionary<string, CameraHandler> handlers, Transform rootTransform) {
+            handlers.Clear();
+            
+            foreach (Transform child in rootTransform) {
                 // カメラ名が既にあれば何もしない
                 var cameraName = child.name;
-                if (_cameraHandlers.ContainsKey(cameraName)) {
+                if (handlers.ContainsKey(cameraName)) {
                     Debug.LogWarning($"Already exists camera name. [{cameraName}]");
                     continue;
                 }
-                
+
                 var component = child.GetComponent<ICameraComponent>();
                 if (component == null) {
                     // Componentがないただの仮想カメラだったら、DefaultComponentを設定
@@ -436,15 +619,27 @@ namespace GameFramework.CameraSystems {
                     if (vcam == null) {
                         continue;
                     }
-                    
+
                     component = new DefaultCameraComponent(vcam);
                 }
 
-                component.Initialize();
+                component.Initialize(this);
 
                 var handler = new CameraHandler(cameraName, component);
-                _cameraHandlers[cameraName] = handler;
+                handlers[cameraName] = handler;
             }
+        }
+
+        /// <summary>
+        /// CameraHandlerの解放
+        /// </summary>
+        private void ClearCameraHandlersInternal(Dictionary<string, CameraHandler> handlers) {
+            // カメラ情報を廃棄
+            foreach (var pair in handlers) {
+                pair.Value.Dispose();
+            }
+
+            handlers.Clear();
         }
 
         /// <summary>

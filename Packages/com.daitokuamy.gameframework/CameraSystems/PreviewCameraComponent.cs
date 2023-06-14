@@ -5,7 +5,7 @@ namespace GameFramework.CameraSystems {
     /// <summary>
     /// ビューワー用のカメラコンポーネント
     /// </summary>
-    public class PreviewCameraComponent : SerializableCameraComponent<CinemachineVirtualCamera> {
+    public class PreviewCameraComponent : SerializedCameraComponent<CinemachineVirtualCamera> {
         [SerializeField, Tooltip("距離")]
         private float _distance = 10.0f;
         [SerializeField, Tooltip("注視点オフセット")]
