@@ -6,6 +6,7 @@ namespace SampleGame {
     /// </summary>
     [CreateAssetMenu(fileName = "dat_player_actor_setup_pl000.asset", menuName = "SampleGame/Player Actor Setup Data")]
     public class PlayerActorSetupData : ScriptableObject, PlayerActor.ISetupData {
+        public GameObject cameraGroupPrefab;
         public RuntimeAnimatorController controller;
         public AnimationClip vibrateClip;
         public float angularVelocity = 360.0f;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Cinemachine;
 using GameFramework.Core;
 using GameFramework.TaskSystems;
@@ -374,6 +375,7 @@ namespace GameFramework.CameraSystems {
             // 登録処理
             var groupInfo = new CameraGroupInfo();
             groupInfo.cameraGroup = cameraGroup;
+            _cameraGroupInfos[cameraGroup.Key] = groupInfo;
             
             // CameraHandlerの生成
             CreateCameraHandlersInternal(groupInfo.handlers, cameraGroup.CameraRoot.transform);
@@ -468,6 +470,13 @@ namespace GameFramework.CameraSystems {
             }
 
             return targetPoint;
+        }
+
+        /// <summary>
+        /// ターゲットポイントのリストを取得
+        /// </summary>
+        public Transform[] GetTargetPoints() {
+            return _targetPoints.Values.ToArray();
         }
 
         /// <summary>

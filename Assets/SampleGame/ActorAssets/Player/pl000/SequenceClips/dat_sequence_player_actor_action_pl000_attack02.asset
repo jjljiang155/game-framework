@@ -16,6 +16,7 @@ MonoBehaviour:
   active: 1
   enterTime: 1
   exitTime: 2
+  groupKey: 
   cameraName: LookAtMotion_0
   toBlend:
     active: 1
@@ -94,6 +95,7 @@ MonoBehaviour:
   active: 1
   enterTime: 0
   exitTime: 1
+  groupKey: 
   cameraName: LookAtMotion_0
   toBlend:
     active: 1

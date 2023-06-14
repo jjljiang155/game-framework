@@ -9,12 +9,12 @@ namespace GameFramework.CameraSystems {
         [SerializeField, Tooltip("Followに指定するTarget名")]
         private string _followTargetName = "";
         [SerializeField, Tooltip("LookAtに指定するTarget名")]
-        private string _lookAtTargetNam = "";
+        private string _lookAtTargetName = "";
 
         /// <summary>Followに指定するTargetPoint名</summary>
         public string FollowTargetName => _followTargetName;
         /// <summary>LookAtに指定するTargetPoint名</summary>
-        public string LookAtTargetName => _lookAtTargetNam;
+        public string LookAtTargetName => _lookAtTargetName;
 
         /// <summary>
         /// カメラターゲットのセットアップ
@@ -26,11 +26,17 @@ namespace GameFramework.CameraSystems {
                 return;
             }
 
-            if (!string.IsNullOrEmpty(FollowTargetName)) {
+            if (string.IsNullOrEmpty(FollowTargetName)) {
+                virtualCamera.Follow = null;
+            }
+            else {
                 virtualCamera.Follow = cameraManager.GetTargetPoint(FollowTargetName);
             }
 
-            if (!string.IsNullOrEmpty(LookAtTargetName)) {
+            if (string.IsNullOrEmpty(LookAtTargetName)) {
+                virtualCamera.LookAt = null;
+            }
+            else {
                 virtualCamera.LookAt = cameraManager.GetTargetPoint(LookAtTargetName);
             }
         }
