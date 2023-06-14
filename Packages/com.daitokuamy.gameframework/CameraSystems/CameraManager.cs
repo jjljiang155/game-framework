@@ -373,6 +373,7 @@ namespace GameFramework.CameraSystems {
             }
             
             // 登録処理
+            cameraGroup.name = cameraGroup.Key;
             var groupInfo = new CameraGroupInfo();
             groupInfo.cameraGroup = cameraGroup;
             _cameraGroupInfos[cameraGroup.Key] = groupInfo;
