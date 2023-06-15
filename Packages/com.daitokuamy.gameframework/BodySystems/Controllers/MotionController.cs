@@ -53,6 +53,7 @@ namespace GameFramework.BodySystems {
 
             // TimeScale監視
             Body.LayeredTime.OnChangedTimeScale += scale => { Player.SetSpeed(scale); };
+            Player.SetSpeed(Body.LayeredTime.TimeScale);
         }
 
         /// <summary>

@@ -1,6 +1,7 @@
 using GameFramework.Core;
 using GameFramework.ActorSystems;
 using UniRx;
+using UnityEngine.InputSystem;
 
 namespace SampleGame.ModelViewer {
     /// <summary>
@@ -48,6 +49,18 @@ namespace SampleGame.ModelViewer {
 
             foreach (var pair in _model.CurrentMeshAvatars) {
                 _actor.ChangeMeshAvatar(pair.Key, pair.Value);
+            }
+        }
+
+        /// <summary>
+        /// 更新処理
+        /// </summary>
+        protected override void UpdateInternal() {
+            base.UpdateInternal();
+
+            // モーションの再適用
+            if (Keyboard.current[Key.Space].wasPressedThisFrame) {
+                _actor.ChangeMotion(_model.CurrentAnimationClip.Value);
             }
         }
     }

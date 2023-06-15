@@ -16,7 +16,7 @@ namespace SampleGame.ModelViewer {
         /// <summary>カメラ操作タイプ</summary>
         public IReadOnlyReactiveProperty<CameraControlType> CameraControlType => _cameraControlType;
         /// <summary>時間管理</summary>
-        public LayeredTime LayeredTime { get; private set; } = new LayeredTime();
+        public LayeredTime LayeredTime { get; private set; }
 
         /// <summary>
         /// 初期化
@@ -37,6 +37,14 @@ namespace SampleGame.ModelViewer {
         /// </summary>
         public void SetTimeScale(float timeScale) {
             LayeredTime.LocalTimeScale = Mathf.Clamp(timeScale, 0.0f, TimeScaleMax);
+        }
+
+        /// <summary>
+        /// 生成時処理
+        /// </summary>
+        protected override void OnCreatedInternal(IScope scope) {
+            LayeredTime = new LayeredTime();
+            LayeredTime.ScopeTo(scope);
         }
 
         /// <summary>
