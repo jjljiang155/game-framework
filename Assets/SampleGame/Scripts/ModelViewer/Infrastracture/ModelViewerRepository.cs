@@ -17,7 +17,7 @@ namespace SampleGame.ModelViewer {
     public class ModelViewerRepository : IDisposable {
         private readonly AssetManager _assetManager;
         private readonly DisposableScope _unloadScope;
-        private PoolAssetStorage<PreviewActorSetupData> _actorSetupDataStorage;
+        private readonly PoolAssetStorage<PreviewActorSetupData> _actorSetupDataStorage;
 
         /// <summary>
         /// コンストラクタ

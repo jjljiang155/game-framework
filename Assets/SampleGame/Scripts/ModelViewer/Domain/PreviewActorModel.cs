@@ -1,3 +1,4 @@
+using System.Linq;
 using GameFramework.ModelSystems;
 using UniRx;
 using UnityEngine;
@@ -7,9 +8,10 @@ namespace SampleGame.ModelViewer {
     /// 表示用アクターモデル
     /// </summary>
     public class PreviewActorModel : AutoIdModel<PreviewActorModel> {
-        private ReactiveProperty<PreviewActorSetupData> _setupData = new();
-        private ReactiveProperty<AnimationClip> _currentAnimationClip = new();
-        private ReactiveProperty<AnimationClip> _currentAdditiveAnimationClip = new();
+        private readonly ReactiveProperty<PreviewActorSetupData> _setupData = new();
+        private readonly ReactiveProperty<AnimationClip> _currentAnimationClip = new();
+        private readonly ReactiveProperty<AnimationClip> _currentAdditiveAnimationClip = new();
+        private readonly ReactiveDictionary<string, GameObject> _currentMeshAvatars = new();
 
         /// <summary>初期化データID</summary>
         public string SetupDataId { get; private set; }
@@ -19,6 +21,8 @@ namespace SampleGame.ModelViewer {
         public IReadOnlyReactiveProperty<AnimationClip> CurrentAnimationClip => _currentAnimationClip;
         /// <summary>現在再生中の加算Clip</summary>
         public IReadOnlyReactiveProperty<AnimationClip> CurrentAdditiveAnimationClip => _currentAdditiveAnimationClip;
+        /// <summary>現在設定されているMeshAvatarのパーツ</summary>
+        public IReadOnlyReactiveDictionary<string, GameObject> CurrentMeshAvatars => _currentMeshAvatars;
 
         /// <summary>
         /// データの設定
@@ -33,6 +37,14 @@ namespace SampleGame.ModelViewer {
 
             // ActorData更新
             _setupData.Value = actorSetupData;
+            
+            // Avatar情報更新
+            _currentMeshAvatars.Clear();
+            if (actorSetupData != null) {
+                foreach (var info in actorSetupData.meshAvatarInfos) {
+                    _currentMeshAvatars[info.key] = null;
+                }
+            }
 
             // 初期状態のクリップを設定
             ChangeClip(0);
@@ -58,6 +70,16 @@ namespace SampleGame.ModelViewer {
             _currentAdditiveAnimationClip.Value = null;
             if (currentClip != nextClip) {
                 _currentAdditiveAnimationClip.Value = nextClip;
+            }
+        }
+
+        /// <summary>
+        /// MeshAvatarの変更
+        /// </summary>
+        public void ChangeMeshAvatar(string key, int index) {
+            var avatarInfo = _setupData.Value.meshAvatarInfos.FirstOrDefault(x => x.key == key);
+            if (avatarInfo != null) {
+                _currentMeshAvatars[key] = index >= 0 && index < avatarInfo.prefabs.Length ? avatarInfo.prefabs[index] : null;
             }
         }
 
