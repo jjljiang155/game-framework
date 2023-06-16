@@ -14,6 +14,8 @@ namespace SampleGame.ModelViewer {
         public class MeshAvatarInfo {
             [Tooltip("アバターキー")]
             public string key;
+            [Tooltip("デフォルトのアバターキー")]
+            public int defaultIndex = 0;
             [Tooltip("Mesh用Prefab")]
             public GameObject[] prefabs;
         }
