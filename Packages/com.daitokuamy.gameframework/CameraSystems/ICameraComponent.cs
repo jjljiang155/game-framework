@@ -15,7 +15,7 @@ namespace GameFramework.CameraSystems {
         /// <summary>
         /// 初期化処理
         /// </summary>
-        void Initialize();
+        void Initialize(CameraManager cameraManager);
 
         /// <summary>
         /// アクティブ化

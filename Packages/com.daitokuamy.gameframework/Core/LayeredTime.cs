@@ -52,13 +52,12 @@ namespace GameFramework.Core {
         /// </summary>
         /// <param name="parent">親となるTimeLayer, 未指定の場合UnityEngine.Timeに直接依存</param>
         public LayeredTime(LayeredTime parent = null) {
-            SetParent(parent);
-
             OnChangedTimeScaleInternal += x => OnChangedTimeScale?.Invoke(x);
 #if USE_UNI_RX
             OnChangedTimeScaleInternal += x => _timeScaleProp.Value = x;
             _timeScaleProp.Value = TimeScale;
 #endif
+            SetParent(parent);
         }
 
         /// <summary>
@@ -76,6 +75,8 @@ namespace GameFramework.Core {
             if (Parent != null) {
                 Parent.OnChangedTimeScaleInternal += OnChangedTimeScaleInternal;
             }
+
+            OnChangedTimeScaleInternal?.Invoke(TimeScale);
         }
 
         /// <summary>

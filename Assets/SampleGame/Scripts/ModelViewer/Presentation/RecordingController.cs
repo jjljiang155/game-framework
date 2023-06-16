@@ -5,15 +5,27 @@ using GameFramework.CameraSystems;
 using GameFramework.Core;
 using GameFramework.CoroutineSystems;
 using GameFramework.TaskSystems;
+using UnityEngine;
+
+#if UNITY_EDITOR
 using UnityEditor.Recorder;
 using UnityEditor.Recorder.Input;
-using UnityEngine;
+#endif
 
 namespace SampleGame.ModelViewer {
     /// <summary>
     /// 録画するためのコントローラ
     /// </summary>
     public class RecordingController : TaskBehaviour {
+        /// <summary>
+        /// 録画出力フォーマット
+        /// </summary>
+        public enum OutputFormat {
+            MP4,
+            WebM,
+            MOV,
+        }
+
         [SerializeField, Tooltip("録画用のフレームレート")]
         private int _frameRate = 60;
         [SerializeField, Tooltip("録画解像度")]
@@ -23,11 +35,14 @@ namespace SampleGame.ModelViewer {
         [SerializeField, Tooltip("出力先フォルダ")]
         private string _outputPath = "ModelViewerRecordings";
         [SerializeField, Tooltip("出力形式")]
-        private MovieRecorderSettings.VideoRecorderOutputFormat _outputFormat = MovieRecorderSettings.VideoRecorderOutputFormat.MP4;
+        private OutputFormat _outputFormat = OutputFormat.MP4;
+
+#if UNITY_EDITOR
+        private CoroutineRunner _coroutineRunner;
 
         private RecorderControllerSettings _settings;
         private MovieRecorderSettings _movieRecorderSettings;
-        private CoroutineRunner _coroutineRunner;
+#endif
 
         /// <summary>録画中か</summary>
         public bool IsRecording { get; private set; }
@@ -36,6 +51,7 @@ namespace SampleGame.ModelViewer {
         /// 録画処理
         /// </summary>
         public AsyncOperationHandle RecordAsync() {
+#if UNITY_EDITOR
             if (IsRecording) {
                 return new AsyncOperationHandle();
             }
@@ -62,8 +78,12 @@ namespace SampleGame.ModelViewer {
                     IsRecording = false;
                 });
             return op;
+#else
+            return new AsyncOperationHandle();
+#endif
         }
 
+#if UNITY_EDITOR
         /// <summary>
         /// 生成時処理
         /// </summary>
@@ -81,7 +101,7 @@ namespace SampleGame.ModelViewer {
         /// </summary>
         protected override void OnDestroyInternal() {
             _coroutineRunner.Dispose();
-            
+
             Destroy(_movieRecorderSettings);
             Destroy(_settings);
         }
@@ -105,7 +125,7 @@ namespace SampleGame.ModelViewer {
                 FlipFinalOutput = false
             };
             _movieRecorderSettings.OutputFile = Path.Combine(_outputPath, fileKey);
-            _movieRecorderSettings.OutputFormat = _outputFormat;
+            _movieRecorderSettings.OutputFormat = (MovieRecorderSettings.VideoRecorderOutputFormat)_outputFormat;
             _movieRecorderSettings.Enabled = true;
             _settings.AddRecorderSettings(_movieRecorderSettings);
         }
@@ -192,5 +212,6 @@ namespace SampleGame.ModelViewer {
             // 録画停止
             recorderController.StopRecording();
         }
+#endif
     }
 }

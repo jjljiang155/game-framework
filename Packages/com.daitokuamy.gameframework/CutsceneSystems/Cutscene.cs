@@ -184,6 +184,7 @@ namespace GameFramework.CutsceneSystems {
 
         /// <summary>
         /// オブジェクトのバインド
+        /// 対象全てに反映
         /// </summary>
         /// <param name="trackName">Track名</param>
         /// <param name="target">バインド対象のオブジェクト</param>
@@ -192,14 +193,37 @@ namespace GameFramework.CutsceneSystems {
                 return;
             }
 
-            var binding = _playableDirector.playableAsset.outputs.FirstOrDefault(x => x.streamName == trackName);
-            if (binding.sourceObject == null) {
-                Debug.unityLogger.LogWarning(name, $"Not found bind trackName. [{trackName}]");
+            foreach (var output in _playableDirector.playableAsset.outputs) {
+                if (output.streamName != trackName) {
+                    continue;
+                }
+                
+                _playableDirector.SetGenericBinding(output.sourceObject, target);
+                _bindingTrackKeys.Add(output.sourceObject);
+            }
+        }
+
+        /// <summary>
+        /// オブジェクトのバインド(型指定)
+        /// 対象全てに反映
+        /// </summary>
+        /// <param name="trackName">Track名</param>
+        /// <param name="target">バインド対象のオブジェクト</param>
+        protected void Bind<T>(string trackName, T target)
+            where T : Object {
+            if (_playableDirector == null) {
                 return;
             }
 
-            _playableDirector.SetGenericBinding(binding.sourceObject, target);
-            _bindingTrackKeys.Add(binding.sourceObject);
+            var targetType = typeof(T);
+            foreach (var output in _playableDirector.playableAsset.outputs) {
+                if (output.streamName != trackName || output.outputTargetType != targetType) {
+                    continue;
+                }
+                
+                _playableDirector.SetGenericBinding(output.sourceObject, target);
+                _bindingTrackKeys.Add(output.sourceObject);
+            }
         }
 
         /// <summary>

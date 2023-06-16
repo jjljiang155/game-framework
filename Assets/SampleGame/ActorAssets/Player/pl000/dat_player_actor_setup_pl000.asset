@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7151ea70da7f014d9ead6f8267255e1, type: 3}
   m_Name: dat_player_actor_setup_pl000
   m_EditorClassIdentifier: 
+  cameraGroupPrefab: {fileID: 2746645614848940905, guid: d099bcfb506394858a1a5a3a298441f8, type: 3}
   controller: {fileID: 9100000, guid: 17ca755ec5a14d442a85f9de63861ae8, type: 2}
   vibrateClip: {fileID: 1453985722396304077, guid: 6d57102141fc7184db95eafa963b4572, type: 3}
   angularVelocity: 360

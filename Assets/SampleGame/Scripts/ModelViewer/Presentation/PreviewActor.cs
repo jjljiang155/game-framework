@@ -67,21 +67,16 @@ namespace SampleGame.ModelViewer {
         /// <summary>
         /// メッシュアバターの変更
         /// </summary>
-        public void ChangeMeshAvatar(string key, int index) {
+        public void ChangeMeshAvatar(string key, GameObject prefab) {
             if (_avatarController == null) {
                 return;
             }
-
-            var info = SetupData.meshAvatarInfos.FirstOrDefault(x => x.key == key);
-            if (info == null) {
-                return;
-            }
-
-            if (index < 0 || index >= info.prefabs.Length) {
+            
+            if (prefab == null) {
                 _avatarController.ResetPart(key);
             }
             else {
-                _avatarController.ChangePart(new MeshAvatarResolver(key, info.prefabs[index]));
+                _avatarController.ChangePart(new MeshAvatarResolver(key, prefab));
             }
         }
 

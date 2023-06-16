@@ -38,6 +38,7 @@ namespace SampleGame.Battle {
             var ct = scope.ToCancellationToken();
             var input = Services.Get<BattleInput>();
             var vfxManager = Services.Get<VfxManager>();
+            var cameraManager = Services.Get<CameraManager>();
             
             var body = _actor.Body;
             var context = new VfxManager.Context {
@@ -48,6 +49,11 @@ namespace SampleGame.Battle {
             };
             _auraVfxHandle = vfxManager.Get(context, body.Transform, body.Transform, body.LayeredTime);
             _auraVfxHandle.ScopeTo(scope);
+            
+            // Camera登録
+            if (_model.ActorModel.Setup.cameraGroupPrefab != null) {
+                cameraManager.RegisterCameraGroup(_model.ActorModel.Setup.cameraGroupPrefab);
+            }
             
             // SequenceEvent登録
             BindSequenceEventHandlers(scope);
@@ -85,6 +91,18 @@ namespace SampleGame.Battle {
             input.JumpSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => { _actor.Jump(); });
+        }
+
+        /// <summary>
+        /// 非アクティブ時処理
+        /// </summary>
+        protected override void DeactivateInternal() {
+            var cameraManager = Services.Get<CameraManager>();
+            
+            // Camera登録解除
+            if (_model.ActorModel.Setup.cameraGroupPrefab != null) {
+                cameraManager.UnregisterCameraGroup(_model.ActorModel.Setup.cameraGroupPrefab);
+            }
         }
 
         /// <summary>

@@ -99,6 +99,7 @@ MonoBehaviour:
   active: 1
   enterTime: 0
   exitTime: 1
+  groupKey: 
   cameraName: Motion_0
   toBlend:
     active: 1
@@ -143,6 +144,7 @@ MonoBehaviour:
   active: 1
   enterTime: 1
   exitTime: 2
+  groupKey: 
   cameraName: Motion_0
   toBlend:
     active: 1
@@ -187,6 +189,7 @@ MonoBehaviour:
   active: 0
   enterTime: 0
   exitTime: 1.5
+  groupKey: 
   cameraName: Action_0
   toBlend:
     active: 1

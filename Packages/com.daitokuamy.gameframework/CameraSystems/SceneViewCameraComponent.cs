@@ -8,7 +8,7 @@ namespace GameFramework.CameraSystems {
     /// <summary>
     /// シーンビューと同期するカメラコンポーネント
     /// </summary>
-    public class SceneViewCameraComponent : SerializableCameraComponent<CinemachineVirtualCamera> {
+    public class SceneViewCameraComponent : SerializedCameraComponent<CinemachineVirtualCamera> {
         /// <summary>
         /// 初期化処理
         /// </summary>

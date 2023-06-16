@@ -17,7 +17,9 @@ namespace SampleGame.SequenceEvents {
             [Tooltip("ブレンド情報")]
             public CinemachineBlendDefinition blendDefinition;
         }
-        
+
+        [Tooltip("カメラグループキー")]
+        public string groupKey = "";
         [Tooltip("切り替えるカメラ名")]
         public string cameraName = "";
         
@@ -47,10 +49,10 @@ namespace SampleGame.SequenceEvents {
         protected override void OnEnter(CameraRangeEvent sequenceEvent) {
             if (_cameraManager != null) {
                 if (sequenceEvent.toBlend.active) {
-                    _cameraManager.Activate(sequenceEvent.cameraName, sequenceEvent.toBlend.blendDefinition);
+                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.toBlend.blendDefinition);
                 }
                 else {
-                    _cameraManager.Activate(sequenceEvent.cameraName);
+                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName);
                 }
             }
         }
@@ -61,10 +63,10 @@ namespace SampleGame.SequenceEvents {
         protected override void OnExit(CameraRangeEvent sequenceEvent) {
             if (_cameraManager != null) {
                 if (sequenceEvent.fromBlend.active) {
-                    _cameraManager.Deactivate(sequenceEvent.cameraName, sequenceEvent.fromBlend.blendDefinition);
+                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.fromBlend.blendDefinition);
                 }
                 else {
-                    _cameraManager.Deactivate(sequenceEvent.cameraName);
+                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName);
                 }
             }
         }

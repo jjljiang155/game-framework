@@ -26,7 +26,12 @@ namespace GameFramework.CameraSystems {
         /// <summary>
         /// 初期化処理
         /// </summary>
-        void ICameraComponent.Initialize(){
+        void ICameraComponent.Initialize(CameraManager cameraManager) {
+            // Target指定が文字列で行われていたら取り直す
+            var cameraTarget = VirtualCamera.GetComponent<CameraTarget>();
+            if (cameraTarget != null) {
+                cameraTarget.SetupCameraTarget(cameraManager, VirtualCamera);
+            }
         }
         
         /// <summary>

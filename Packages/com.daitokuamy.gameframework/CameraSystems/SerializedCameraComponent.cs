@@ -6,7 +6,7 @@ namespace GameFramework.CameraSystems {
     /// <summary>
     /// シリアライズ想定のカメラコンポーネント
     /// </summary>
-    public abstract class SerializableCameraComponent<TCamera> : MonoBehaviour, ICameraComponent
+    public abstract class SerializedCameraComponent<TCamera> : MonoBehaviour, ICameraComponent
         where TCamera : CinemachineVirtualCameraBase {
         [SerializeField, Tooltip("制御対象の仮想カメラ")]
         private TCamera _virtualCamera;
@@ -22,7 +22,13 @@ namespace GameFramework.CameraSystems {
         /// <summary>
         /// 初期化処理
         /// </summary>
-        void ICameraComponent.Initialize() {
+        void ICameraComponent.Initialize(CameraManager cameraManager) {
+            // Target指定が文字列で行われていたら取り直す
+            var cameraTarget = VirtualCamera.GetComponent<CameraTarget>();
+            if (cameraTarget != null) {
+                cameraTarget.SetupCameraTarget(cameraManager, VirtualCamera);
+            }
+            
             InitializeInternal();
         }
 

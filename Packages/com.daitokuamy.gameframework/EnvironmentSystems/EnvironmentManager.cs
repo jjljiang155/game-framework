@@ -96,13 +96,13 @@ namespace GameFramework.EnvironmentSystems {
         /// <summary>
         /// 強制更新フラグ
         /// </summary>
-        public void SetDirty() {
+        public void ForceApply(float blendDuration = 0.0f) {
             if (_stack.Count <= 0) {
                 return;
             }
 
             var currentInfo = _stack[_stack.Count - 1];
-            currentInfo.timer = Mathf.Max(0.0f, currentInfo.timer);
+            currentInfo.timer = Mathf.Max(blendDuration, currentInfo.timer);
         }
 
         /// <summary>
