@@ -84,7 +84,7 @@ namespace GameFramework.BodySystems {
         public Transform BoneRoot => _boneRoot;
 
         // 実行優先度
-        public override int ExecutionOrder => 15; 
+        public override int ExecutionOrder => 15;
         
         /// <summary>
         /// 骨のマージ

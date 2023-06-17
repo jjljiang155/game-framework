@@ -31,6 +31,7 @@ namespace SampleGame.ModelViewer {
             // 現在のクリップをクリアする
             _currentAdditiveAnimationClip.Value = null;
             _currentAnimationClip.Value = null;
+            _currentMeshAvatars.Clear();
             
             // ID記憶
             SetupDataId = setupDataId;
@@ -39,7 +40,6 @@ namespace SampleGame.ModelViewer {
             _setupData.Value = actorSetupData;
             
             // Avatar情報更新
-            _currentMeshAvatars.Clear();
             if (actorSetupData != null) {
                 foreach (var info in actorSetupData.meshAvatarInfos) {
                     ChangeMeshAvatar(info.key, info.defaultIndex);

@@ -42,7 +42,7 @@ namespace SampleGame.ModelViewer.Editor {
                         _meshAvatarPrefabLists.Remove(x.Key);
                     });
                 model.CurrentMeshAvatars
-                    .ObserveReplace()
+                    .ObserveReset()
                     .TakeUntil(scope)
                     .Subscribe(x => {
                         _meshAvatarFoldoutLists.Clear();
@@ -66,23 +66,27 @@ namespace SampleGame.ModelViewer.Editor {
                 var model = ModelViewerModel.Get().PreviewActorModel;
 
                 var prevColor = GUI.color;
+
+                var keys = _meshAvatarFoldoutLists.Keys.ToArray();
+                foreach (var key in keys) {
+                    if (!_meshAvatarFoldoutLists.TryGetValue(key, out var list)) {
+                        continue;
+                    }
                     
-                foreach (var pair in _meshAvatarFoldoutLists) {
-                    var list = pair.Value;
-                    var prefabs = _meshAvatarPrefabLists[pair.Key];
+                    var prefabs = _meshAvatarPrefabLists[key];
                     list.OnGUI(prefabs, (prefab, index) => {
-                        model.CurrentMeshAvatars.TryGetValue(pair.Key, out var currentPrefab);
+                        model.CurrentMeshAvatars.TryGetValue(key, out var currentPrefab);
                         var current = currentPrefab == prefab;
                         
                         GUI.color = current ? Color.green : Color.gray;
                         if (prefab != null) {
                             if (GUILayout.Button(prefab.name)) {
-                                model.ChangeMeshAvatar(pair.Key, index);
+                                model.ChangeMeshAvatar(key, index);
                             }
                         }
                         else {
                             if (GUILayout.Button("Remove")) {
-                                model.ChangeMeshAvatar(pair.Key, -1);
+                                model.ChangeMeshAvatar(key, -1);
                             }
                         }
                     });

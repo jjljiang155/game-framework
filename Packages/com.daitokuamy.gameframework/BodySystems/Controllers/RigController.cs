@@ -17,6 +17,9 @@ namespace GameFramework.BodySystems {
         // リグ名一覧
         public string[] RigNames => _rigParts.Keys.ToArray();
 
+        // 実行優先度
+        public override int ExecutionOrder => 16;
+
         /// <summary>
         /// RigのWeight設定
         /// </summary>
