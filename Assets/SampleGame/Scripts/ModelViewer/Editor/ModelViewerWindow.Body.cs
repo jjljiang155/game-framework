@@ -108,10 +108,10 @@ namespace SampleGame.ModelViewer.Editor {
                         }
 
                         if (GUILayout.Button("Play")) {
-                            gimmicks.Play();
+                            gimmicks.Resume();
                         }
                         if (GUILayout.Button("Reverse Play")) {
-                            gimmicks.Play(true);
+                            gimmicks.Resume(true);
                         }
                     }
                     

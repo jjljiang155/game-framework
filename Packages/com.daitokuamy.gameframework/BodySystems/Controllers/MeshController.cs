@@ -2,6 +2,7 @@
 using UnityEngine;
 using System;
 using System.Linq;
+using UnityEngine.Animations;
 
 namespace GameFramework.BodySystems {
     /// <summary>
@@ -17,6 +18,7 @@ namespace GameFramework.BodySystems {
         }
 
         // 依存コンポーネント
+        private Animator _animator;
         private BoneController _boneController;
 
         // メッシュを追加する場所
@@ -57,6 +59,7 @@ namespace GameFramework.BodySystems {
         /// 初期化処理
         /// </summary>
         protected override void InitializeInternal() {
+            _animator = Body.GetComponent<Animator>();
             _boneController = Body.GetController<BoneController>();
 
             // 追加Mesh用の箱を作る
@@ -103,6 +106,10 @@ namespace GameFramework.BodySystems {
 
             // Rendererの回収
             RefreshRenderers();
+            
+            // AnimatorのRebind
+            _animator.UnbindAllStreamHandles();
+            _animator.Rebind();
 
             // 更新通知
             if (meshParts != null) {
@@ -133,6 +140,10 @@ namespace GameFramework.BodySystems {
 
             // Rendererの回収
             RefreshRenderers();
+            
+            // AnimatorのRebind
+            _animator.UnbindAllStreamHandles();
+            _animator.Rebind();
 
             // 削除通知
             if (mergedInfo.meshParts != null) {

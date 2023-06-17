@@ -13,6 +13,8 @@ namespace GameFramework.BodySystems {
         private RigBuilder _rigBuilder;
         // RigParts情報
         private Dictionary<string, RigParts> _rigParts = new();
+        // RigのRebuildリクエスト
+        private bool _rigDirty;
 
         // リグ名一覧
         public string[] RigNames => _rigParts.Keys.ToArray();
@@ -87,14 +89,24 @@ namespace GameFramework.BodySystems {
             _rigBuilder = Body.GetComponent<RigBuilder>();
             
             var meshController = Body.GetController<MeshController>();
-            meshController.OnRefreshed += () => {
+            // Mesh更新時にRigビルド予約
+            meshController.OnRefreshed += () => _rigDirty = true;
+
+            _rigDirty = true;
+        }
+
+        /// <summary>
+        /// 更新時処理
+        /// </summary>
+        protected override void UpdateInternal(float deltaTime) {
+            if (_rigDirty) {
+                _rigDirty = false;
+                
                 RefreshRigParts();
                 
                 // RigのRebuild
                 _rigBuilder.Build();
-            };
-            
-            RefreshRigParts();
+            }
         }
 
         /// <summary>

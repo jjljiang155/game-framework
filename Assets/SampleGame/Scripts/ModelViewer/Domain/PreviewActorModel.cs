@@ -15,6 +15,13 @@ namespace SampleGame.ModelViewer {
 
         /// <summary>初期化データID</summary>
         public string SetupDataId { get; private set; }
+        /// <summary>現在再生中のAnimationClipIndex</summary>
+        public int CurrentAnimationClipIndex { get; private set; }
+        /// <summary>現在再生中の加算AnimationClipIndex</summary>
+        public int CurrentAdditiveAnimationClipIndex { get; private set; }
+        /// <summary>AnimationClipの総数</summary>
+        public int AnimationClipCount => _setupData != null ? _setupData.Value.animationClips.Length : 0;
+
         /// <summary>Actor初期化用データ</summary>
         public IReadOnlyReactiveProperty<PreviewActorSetupData> SetupData => _setupData;
         /// <summary>現在再生中のClip</summary>
@@ -29,16 +36,18 @@ namespace SampleGame.ModelViewer {
         /// </summary>
         public void Setup(string setupDataId, PreviewActorSetupData actorSetupData) {
             // 現在のクリップをクリアする
-            _currentAdditiveAnimationClip.Value = null;
-            _currentAnimationClip.Value = null;
-            _currentMeshAvatars.Clear();
+            ChangeClip(-1);
+            ToggleAdditiveClip(-1);
             
+            // 現在のアバター情報をクリアする
+            _currentMeshAvatars.Clear();
+
             // ID記憶
             SetupDataId = setupDataId;
 
             // ActorData更新
             _setupData.Value = actorSetupData;
-            
+
             // Avatar情報更新
             if (actorSetupData != null) {
                 foreach (var info in actorSetupData.meshAvatarInfos) {
@@ -48,7 +57,7 @@ namespace SampleGame.ModelViewer {
 
             // 初期状態のクリップを設定
             ChangeClip(0);
-            ChangeAdditiveClip(-1);
+            ToggleAdditiveClip(-1);
         }
 
         /// <summary>
@@ -56,19 +65,26 @@ namespace SampleGame.ModelViewer {
         /// ※同じClipを設定したら再度再生
         /// </summary>
         public void ChangeClip(int clipIndex) {
+            CurrentAnimationClipIndex = -1;
             _currentAnimationClip.Value = null;
-            _currentAnimationClip.Value = GetAnimationClip(clipIndex);
+            var clip = GetAnimationClip(clipIndex);
+            if (clip != null) {
+                CurrentAnimationClipIndex = clipIndex;
+                _currentAnimationClip.Value = clip;
+            }
         }
 
         /// <summary>
         /// 加算用アニメーションクリップの変更
         /// ※同じClipを設定したらトグル
         /// </summary>
-        public void ChangeAdditiveClip(int clipIndex) {
+        public void ToggleAdditiveClip(int clipIndex) {
             var currentClip = _currentAdditiveAnimationClip.Value;
             var nextClip = GetAnimationClip(clipIndex);
+            CurrentAdditiveAnimationClipIndex = -1;
             _currentAdditiveAnimationClip.Value = null;
-            if (currentClip != nextClip) {
+            if (currentClip != nextClip && nextClip != null) {
+                CurrentAdditiveAnimationClipIndex = clipIndex;
                 _currentAdditiveAnimationClip.Value = nextClip;
             }
         }

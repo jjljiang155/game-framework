@@ -21,7 +21,7 @@ namespace GameFramework.BodySystems {
             public NativeArray<TransformStreamHandle> sourceTransformHandles;
             [ReadOnly]
             public NativeArray<MeshParts.ConstraintMasks> constraintMasksList;
-            [WriteOnly]
+            [ReadOnly]
             public NativeArray<TransformStreamHandle> destinationTransformHandles;
 
             /// <summary>
@@ -57,7 +57,7 @@ namespace GameFramework.BodySystems {
         [SerializeField, Tooltip("骨検索のためのルートとなるTransform")]
         private Transform _boneRoot = default;
         [SerializeField, Tooltip("AnimationJob登録時の実行オーダー")]
-        private ushort _jobSortingOrder = 500;
+        private ushort _jobSortingOrder = 1500;
 
         // Animator
         private Animator _animator;
@@ -164,8 +164,20 @@ namespace GameFramework.BodySystems {
 
             // 骨の追加
             foreach (var addBone in addableBones) {
-                if (currentBones.TryGetValue(addBone.parent.name, out var parentBone)) {
-                    addBone.SetParent(parentBone, false);
+                var parentName = addBone.parent.name;
+
+                // Root骨直下だった場合、自身の名前をベースに親を探す
+                if (parentName == rootName) {
+                    var originalBone = GetOriginalBone(addBone);
+                    if (originalBone != null) {
+                        addBone.SetParent(originalBone.parent, false);
+                    }
+                }
+                // 通常時は親の名前をベースに探す
+                else {
+                    if (currentBones.TryGetValue(addBone.parent.name, out var parentBone)) {
+                        addBone.SetParent(parentBone, false);
+                    }
                 }
             }
 
@@ -282,8 +294,8 @@ namespace GameFramework.BodySystems {
             _meshController = Body.GetController<MeshController>();
 
             if (_meshController != null) {
-                _meshController.OnAddedMeshParts += _ => _constraintDirty = true;
-                _meshController.OnRemovedMeshParts += _ => _constraintDirty = true;
+                // Mesh更新時にGraphを再構築
+                _meshController.OnRefreshed += BuildGraph;
             }
 
             _constraintDirty = true;
@@ -294,21 +306,6 @@ namespace GameFramework.BodySystems {
         /// </summary>
         protected override void DisposeInternal() {
             ClearGraph();
-        }
-
-        /// <summary>
-        /// 更新処理
-        /// </summary>
-        protected override void UpdateInternal(float deltaTime) {
-            if (_constraintDirty) {
-                _constraintDirty = false;
-                BuildGraph();
-
-                // AnimatorのRebind
-                if (_animator != null) {
-                    _animator.Rebind();
-                }
-            }
         }
 
         /// <summary>
@@ -375,14 +372,13 @@ namespace GameFramework.BodySystems {
 
             _playable = AnimationScriptPlayable.Create(_graph, job);
             output.SetSourcePlayable(_playable);
+            _graph.Play();
         }
 
         /// <summary>
         /// グラフの削除
         /// </summary>
         private void ClearGraph() {
-            _animator.UnbindAllStreamHandles();
-
             if (_sourceTransformHandles.IsCreated) {
                 _sourceTransformHandles.Dispose();
             }
