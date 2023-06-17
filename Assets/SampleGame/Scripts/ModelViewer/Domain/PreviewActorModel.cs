@@ -42,7 +42,7 @@ namespace SampleGame.ModelViewer {
             _currentMeshAvatars.Clear();
             if (actorSetupData != null) {
                 foreach (var info in actorSetupData.meshAvatarInfos) {
-                    _currentMeshAvatars[info.key] = null;
+                    ChangeMeshAvatar(info.key, info.defaultIndex);
                 }
             }
 

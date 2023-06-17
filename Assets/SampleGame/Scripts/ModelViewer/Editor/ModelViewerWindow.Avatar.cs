@@ -41,6 +41,13 @@ namespace SampleGame.ModelViewer.Editor {
                         _meshAvatarFoldoutLists.Remove(x.Key);
                         _meshAvatarPrefabLists.Remove(x.Key);
                     });
+                model.CurrentMeshAvatars
+                    .ObserveReplace()
+                    .TakeUntil(scope)
+                    .Subscribe(x => {
+                        _meshAvatarFoldoutLists.Clear();
+                        _meshAvatarPrefabLists.Clear();
+                    });
                 
                 foreach (var pair in model.CurrentMeshAvatars) {
                     var list = new FoldoutList<GameObject>(pair.Key);
@@ -64,7 +71,8 @@ namespace SampleGame.ModelViewer.Editor {
                     var list = pair.Value;
                     var prefabs = _meshAvatarPrefabLists[pair.Key];
                     list.OnGUI(prefabs, (prefab, index) => {
-                        var current = model.CurrentMeshAvatars[pair.Key] == prefab;
+                        model.CurrentMeshAvatars.TryGetValue(pair.Key, out var currentPrefab);
+                        var current = currentPrefab == prefab;
                         
                         GUI.color = current ? Color.green : Color.gray;
                         if (prefab != null) {
