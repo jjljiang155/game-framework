@@ -16,27 +16,8 @@ namespace SampleGame {
     /// プレイヤー制御用アクター
     /// </summary>
     public class PlayerActor : Actor {
-        /// <summary>
-        /// 初期化データ
-        /// </summary>
-        public interface ISetupData {
-            RuntimeAnimatorController Controller { get; }
-            AnimationClip VibrateClip { get; }
-            float AngularVelocity { get; }
-            GameObject BulletPrefab { get; }
-            GameObject AuraPrefab { get; }
-        }
-
-        /// <summary>
-        /// アクションデータ
-        /// </summary>
-        public interface IActionData {
-            RuntimeAnimatorController Controller { get; }
-            SequenceClip SequenceClip { get; }
-        }
-
-        // 行動キャンセル通知用
-        private DisposableScope _actionScope = new DisposableScope();
+        // 行動キャンセル判定用トークン
+        private CancellationTokenSource _actionTokenSource = new();
         // コルーチン実行用
         private CoroutineRunner _coroutineRunner;
         // シーケンス再生用
@@ -49,26 +30,29 @@ namespace SampleGame {
         private StatusEventListener _statusEventListener;
         // モーション制御クラス
         private MotionController _motionController;
+        // アクション制御クラス
+        private ActorActionPlayer _actionPlayer;
 
         // 移動制御用
         private MoveController _moveController;
         
-        // データ
-        public ISetupData Data { get; private set; }
         // 外部参照用のSequenceController
         public IReadOnlySequenceController SequenceController => _sequenceController;
+        
+        // データ
+        private PlayerActorSetupData Data { get; }
 
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public PlayerActor(Body body, ISetupData setupData)
+        public PlayerActor(Body body, PlayerActorSetupData setupData)
             : base(body) {
             Data = setupData;
             _statusEventListener = body.GetComponent<StatusEventListener>();
             _motionController = body.GetController<MotionController>();
             _coroutineRunner = new CoroutineRunner();
             _sequenceController = new SequenceController();
-            _moveController = new MoveController(body.Transform, setupData.AngularVelocity,
+            _moveController = new MoveController(body.Transform, setupData.angularVelocity,
                 rate => { _basePlayableProvider.GetPlayable().SetFloat("speed", rate); });
         }
 
@@ -99,26 +83,47 @@ namespace SampleGame {
         }
 
         /// <summary>
+        /// 攻撃アクションの再生
+        /// </summary>
+        public async UniTask PlayActionAsync(int index, CancellationToken ct) {
+            ct.ThrowIfCancellationRequested();
+
+            if (index < 0 || index >= Data.actions.Length) {
+                Debug.LogWarning($"Invalid action index. [{index}]");
+                return;
+            }
+
+            IEnumerator Routine() {
+                var handle = _actionPlayer.Play(Data.actions[index], ChangeDefaultMotion);
+                yield return handle;
+            }
+
+            await ExecuteActionAsync(Routine(), () => {
+            }, ct);
+        }
+
+        /// <summary>
         /// ダメージの再生
         /// </summary>
         public async UniTask DamageAsync(int damageIndex, CancellationToken ct) {
             ct.ThrowIfCancellationRequested();
             
-            await PlayActionAsync(PlayDamageRoutine(damageIndex), null, ct);
+            await ExecuteActionAsync(PlayDamageRoutine(damageIndex), null, ct);
         }
 
         /// <summary>
         /// 振動の再生
         /// </summary>
         public void Vibrate() {
-            _motionController.Player.Change(1, new AnimationClipPlayableProvider(Data.VibrateClip, true), 0.2f);
+            _motionController.Player.Change(1, new AnimationClipPlayableProvider(Data.vibrateClip, true), 0.2f);
         }
 
         /// <summary>
         /// 行動キャンセル
         /// </summary>
         public void CancelAction() {
-            _actionScope.Clear();
+            _actionTokenSource.Cancel();
+            _actionTokenSource = new CancellationTokenSource();
         }
 
         /// <summary>
@@ -126,7 +131,7 @@ namespace SampleGame {
         /// </summary>
         protected override void ActivateInternal(IScope scope) {
             // 基本モーションの設定
-            _basePlayableProvider = _motionController.Player.Change(Data.Controller, 0.0f, false);
+            _basePlayableProvider = _motionController.Player.Change(Data.controller, 0.0f, false);
             
             // 加算モーションレイヤーの追加
             _motionController.Player.BuildAdditionalLayers(new [] {
@@ -135,6 +140,11 @@ namespace SampleGame {
                 }
             });
             
+            // ActionPlayer初期化
+            _actionPlayer = new ActorActionPlayer(Body.LayeredTime);
+            _actionPlayer.AddResolver(new ClipActorActionResolver(_motionController, _sequenceController));
+            
+            // Status変化の監視
             _statusEventListener.EnterSubject
                 .TakeUntil(scope)
                 .Subscribe(x => { _currentStatus = x; });
@@ -145,6 +155,7 @@ namespace SampleGame {
         /// </summary>
         protected override void DeactivateInternal() {
             _motionController.Player.ResetAdditionalLayers();
+            _actionPlayer.Dispose();
         }
 
         /// <summary>
@@ -154,6 +165,7 @@ namespace SampleGame {
             var deltaTime = Body.LayeredTime.DeltaTime;
             
             _coroutineRunner.Update();
+            _actionPlayer.Update();
             _moveController.Update(deltaTime);
             _sequenceController.Update(deltaTime);
         }
@@ -173,20 +185,30 @@ namespace SampleGame {
         }
 
         /// <summary>
-        /// アクションの再生
+        /// デフォルトモーションに変更
         /// </summary>
-        private async UniTask PlayActionAsync(IEnumerator enumerator, Action onCancel, CancellationToken ct) {
+        private void ChangeDefaultMotion() {
+            _motionController.Player.Change(_basePlayableProvider, 0.1f);
+        }
+
+        /// <summary>
+        /// アクションの実行
+        /// </summary>
+        private async UniTask ExecuteActionAsync(IEnumerator enumerator, Action onCancel, CancellationToken ct) {
             CancelAction();
             
-            var coroutine = _coroutineRunner.StartCoroutine(enumerator);
-            _actionScope.OnExpired += () => {
-                _coroutineRunner.StopCoroutine(coroutine);
+            // Tokenのマージ
+            ct = CancellationTokenSource.CreateLinkedTokenSource(ct, _actionTokenSource.Token).Token;
+            
+            // キャンセル時処理登録
+            var handle = ct.Register(() => {
                 onCancel?.Invoke();
-            };
+            });
 
-            ct.Register(CancelAction);
-
-            await UniTask.WaitUntil(() => coroutine.IsDone, cancellationToken: ct);
+            await using (handle) {
+                // コルーチンの実行
+                await _coroutineRunner.StartCoroutineAsync(enumerator, ct);
+            }
         }
 
         /// <summary>

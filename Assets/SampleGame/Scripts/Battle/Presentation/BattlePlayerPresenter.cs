@@ -42,7 +42,7 @@ namespace SampleGame.Battle {
             
             var body = _actor.Body;
             var context = new VfxManager.Context {
-                prefab = _actor.Data.AuraPrefab,
+                prefab = _model.ActorModel.SetupData.auraPrefab,
                 constraintPosition = true,
                 constraintRotation = true,
                 localScale = Vector3.one,
@@ -51,8 +51,8 @@ namespace SampleGame.Battle {
             _auraVfxHandle.ScopeTo(scope);
             
             // Camera登録
-            if (_model.ActorModel.Setup.cameraGroupPrefab != null) {
-                cameraManager.RegisterCameraGroup(_model.ActorModel.Setup.cameraGroupPrefab);
+            if (_model.ActorModel.SetupData.cameraGroupPrefab != null) {
+                cameraManager.RegisterCameraGroup(_model.ActorModel.SetupData.cameraGroupPrefab);
             }
             
             // SequenceEvent登録
@@ -60,32 +60,32 @@ namespace SampleGame.Battle {
 
             //-- View反映系
             // 攻撃
-            _model.OnAttackEventAsObservable()
+            _model.OnAttackSubject
                 .TakeUntil(scope)
                 .Subscribe(x => {
-                    //_actor.PlayGeneralActionAsync(x.Item2, ct).Forget();
+                    _actor.PlayActionAsync(x.Item3, ct).Forget();
                 });
             
             // ダメージ再生
-            _model.OnDamagedAsObservable()
+            _model.OnDamagedSubject
                 .TakeUntil(scope)
                 .Subscribe(x => {
                     _actor.DamageAsync(Random.Range(0, 3), ct).Forget();
                 });
 
             // 死亡
-            _model.OnDeadAsObservable()
+            _model.OnDeadSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => { _actor.SetDeath(true); });
 
             //-- 入力系
             // 攻撃
-            // var actions = _model.ActorModel.GeneralActions;
-            // input.AttackSubject
-            //     .TakeUntil(scope)
-            //     .Subscribe(_ => {
-            //         _model.PlayAction(Random.Range(0, actions.Length));
-            //     });
+            var actions = _model.ActorModel.SetupData.actions;
+            input.AttackSubject
+                .TakeUntil(scope)
+                .Subscribe(_ => {
+                    _model.PlayAction(Random.Range(0, actions.Length));
+                });
 
             // ジャンプ
             input.JumpSubject
@@ -100,8 +100,8 @@ namespace SampleGame.Battle {
             var cameraManager = Services.Get<CameraManager>();
             
             // Camera登録解除
-            if (_model.ActorModel.Setup.cameraGroupPrefab != null) {
-                cameraManager.UnregisterCameraGroup(_model.ActorModel.Setup.cameraGroupPrefab);
+            if (_model.ActorModel.SetupData.cameraGroupPrefab != null) {
+                cameraManager.UnregisterCameraGroup(_model.ActorModel.SetupData.cameraGroupPrefab);
             }
         }
 
@@ -181,7 +181,7 @@ namespace SampleGame.Battle {
                 var targetPos = Vector3.zero;
                 var velocity = -baseTrans.right * 5;
                 var projectile = new HomingProjectile(startPos, targetPos, velocity, 1.0f, 0.2f, 50.0f, 50.0f);
-                projectileObjectManager.Play(_actor.Data.BulletPrefab, projectile, LayerMask.GetMask("Default"), 1,
+                projectileObjectManager.Play(_model.ActorModel.SetupData.bulletPrefab, projectile, LayerMask.GetMask("Default"), 1,
                     null, null,
                     result => { Debug.Log($"Hit:[{result.hitCount}]{result.raycastHit.point}"); });
             }

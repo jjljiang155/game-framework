@@ -1,4 +1,6 @@
 using System;
+using GameFramework.ActorSystems;
+using GameFramework.Core;
 using GameFramework.ModelSystems;
 using UniRx;
 using UnityEngine;
@@ -8,11 +10,11 @@ namespace SampleGame.Battle {
     /// バトル用プレイヤーモデル
     /// </summary>
     public class BattlePlayerModel : AutoIdModel<BattlePlayerModel> {
-        public event Action<Tuple<BattlePlayerModel, int>> OnUpdatedHealthEvent;
-        public event Action<Tuple<BattlePlayerModel, int>> OnDamagedEvent;
-        public event Action<BattlePlayerModel> OnUpdatedEvent;
-        public event Action<BattlePlayerModel> OnDeadEvent;
-        public event Action<(BattlePlayerModel, PlayerActor.IActionData, int)> OnAttackEvent;
+        private Subject<(BattlePlayerModel, int)> _onUpdatedHealthSubject = new();
+        private Subject<(BattlePlayerModel, int)> _onDamagedSubject = new();
+        private Subject<BattlePlayerModel> _onUpdatedSubject = new();
+        private Subject<BattlePlayerModel> _onDeadSubject = new();
+        private Subject<(BattlePlayerModel, IActorAction, int)> _onAttackSubject = new();
 
         public string Name { get; private set; } = "";
         public string AssetKey { get; private set; } = "";
@@ -20,37 +22,19 @@ namespace SampleGame.Battle {
         public int HealthMax { get; private set; } = 0;
         public bool IsDead => Health <= 0;
 
+        /// <summary>Actor用Model</summary>
         public BattlePlayerActorModel ActorModel { get; private set; }
 
-        public IObservable<Tuple<BattlePlayerModel, int>> OnUpdatedHealthAsObservable() {
-            return Observable.FromEvent<Tuple<BattlePlayerModel, int>>(
-                h => OnUpdatedHealthEvent += h,
-                h => OnUpdatedHealthEvent -= h);
-        }
-
-        public IObservable<Tuple<BattlePlayerModel, int>> OnDamagedAsObservable() {
-            return Observable.FromEvent<Tuple<BattlePlayerModel, int>>(
-                h => OnDamagedEvent += h,
-                h => OnDamagedEvent -= h);
-        }
-
-        public IObservable<BattlePlayerModel> OnUpdatedAsObservable() {
-            return Observable.FromEvent<BattlePlayerModel>(
-                h => OnUpdatedEvent += h,
-                h => OnUpdatedEvent -= h);
-        }
-
-        public IObservable<BattlePlayerModel> OnDeadAsObservable() {
-            return Observable.FromEvent<BattlePlayerModel>(
-                h => OnDeadEvent += h,
-                h => OnDeadEvent -= h);
-        }
-
-        public IObservable<(BattlePlayerModel, PlayerActor.IActionData, int)> OnAttackEventAsObservable() {
-            return Observable.FromEvent<(BattlePlayerModel, PlayerActor.IActionData, int)>(
-                h => OnAttackEvent += h,
-                h => OnAttackEvent -= h);
-        }
+        /// <summary>体力変化通知</summary>
+        public IObservable<(BattlePlayerModel, int)> OnUpdatedHealthSubject => _onUpdatedHealthSubject;
+        /// <summary>ダメージ発生通知</summary>
+        public IObservable<(BattlePlayerModel, int)> OnDamagedSubject => _onDamagedSubject;
+        /// <summary>パラメータ変化通知</summary>
+        public IObservable<BattlePlayerModel> OnUpdatedSubject => _onUpdatedSubject;
+        /// <summary>死亡通知</summary>
+        public IObservable<BattlePlayerModel> OnDeadSubject => _onDeadSubject;
+        /// <summary>攻撃発生通知</summary>
+        public IObservable<(BattlePlayerModel, IActorAction, int)> OnAttackSubject => _onAttackSubject;
 
         /// <summary>
         /// 値の更新
@@ -61,8 +45,8 @@ namespace SampleGame.Battle {
             HealthMax = healthMax;
             Health = HealthMax;
 
-            OnUpdatedHealthEvent?.Invoke(new Tuple<BattlePlayerModel, int>(this, Health));
-            OnUpdatedEvent?.Invoke(this);
+            _onUpdatedHealthSubject.OnNext((this, Health));
+            _onUpdatedSubject.OnNext(this);
         }
 
         /// <summary>
@@ -76,11 +60,11 @@ namespace SampleGame.Battle {
             var newHealth = Mathf.Clamp(Health - damage, 0, HealthMax);
             damage = Health - newHealth;
             Health = newHealth;
-            OnUpdatedHealthEvent?.Invoke(new Tuple<BattlePlayerModel, int>(this, Health));
-            OnDamagedEvent?.Invoke(new Tuple<BattlePlayerModel, int>(this, damage));
+            _onUpdatedHealthSubject.OnNext((this, Health));
+            _onDamagedSubject.OnNext((this, damage));
 
             if (IsDead) {
-                OnDeadEvent?.Invoke(this);
+                _onDeadSubject.OnNext(this);
             }
         }
 
@@ -92,26 +76,42 @@ namespace SampleGame.Battle {
                 return;
             }
 
-            // if (index < 0 || index >= ActorModel.GeneralActions.Length) {
-            //     return;
-            // }
-            //
-            // OnAttackEvent?.Invoke((this, ActorModel.GeneralActions[index], index));
+            if (index < 0 || index >= ActorModel.SetupData.actions.Length) {
+                return;
+            }
+            
+            _onAttackSubject.OnNext((this, ActorModel.SetupData.actions[index], index));
+        }
+
+        /// <summary>
+        /// 生成時処理
+        /// </summary>
+        /// <param name="scope"></param>
+        protected override void OnCreatedInternal(IScope scope) {
+            ActorModel = BattlePlayerActorModel.Create()
+                .ScopeTo(scope);
         }
 
         /// <summary>
         /// 削除時処理
         /// </summary>
         protected override void OnDeletedInternal() {
-            BattlePlayerActorModel.Delete(ActorModel.Id);
-            ActorModel = null;
+            void SafeDispose<T>(Subject<T> subject) {
+                subject.OnCompleted();
+                subject.Dispose();
+            }
+            
+            SafeDispose(_onUpdatedHealthSubject);
+            SafeDispose(_onDamagedSubject);
+            SafeDispose(_onUpdatedSubject);
+            SafeDispose(_onDeadSubject);
+            SafeDispose(_onAttackSubject);
         }
         
         /// <summary>
         /// コンストラクタ
         /// </summary>
         private BattlePlayerModel(int id) : base(id) {
-            ActorModel = BattlePlayerActorModel.Create();
         }
     }
 }

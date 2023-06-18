@@ -41,7 +41,7 @@ namespace SampleGame {
                     .LoadAsync(unloadScope, ct);
                 return Services.Get<BodyManager>().CreateFromPrefab(prefab);
             }, entity => {
-                var actor = new PlayerActor(entity.GetBody(), model.ActorModel.Setup);
+                var actor = new PlayerActor(entity.GetBody(), model.ActorModel.SetupData);
                 actor.RegisterTask(TaskOrder.Actor);
                 var logic = new Battle.BattlePlayerPresenter(actor, model);
                 logic.RegisterTask(TaskOrder.Logic);

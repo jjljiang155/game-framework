@@ -31,9 +31,14 @@ namespace GameFramework.ActorSystems {
         IEnumerator PlayActionRoutine(IActorAction rawAction, object[] args);
 
         /// <summary>
-        /// Actionの停止
+        /// Actionの遷移
         /// </summary>
-        void StopAction();
+        bool NextAction(object[] args);
+
+        /// <summary>
+        /// Actionのキャンセル
+        /// </summary>
+        void CancelAction();
     }
     
     /// <summary>
@@ -83,7 +88,7 @@ namespace GameFramework.ActorSystems {
         /// </summary>
         IEnumerator IActorActionResolver.PlayActionRoutine(IActorAction rawAction, object[] args) {
             if (_isPlaying) {
-                ((IActorActionResolver)this).StopAction();
+                ((IActorActionResolver)this).CancelAction();
             }
             
             var action = rawAction as TActorAction;
@@ -98,16 +103,27 @@ namespace GameFramework.ActorSystems {
 
             _isPlaying = false;
         }
+
+        /// <summary>
+        /// アクションの遷移
+        /// </summary>
+        bool IActorActionResolver.NextAction(object[] args) {
+            if (!_isPlaying) {
+                return false;
+            }
+
+            return MoveNextInternal(args);
+        }
         
         /// <summary>
-        /// アクションの停止
+        /// アクションのキャンセル
         /// </summary>
-        void IActorActionResolver.StopAction(){
+        void IActorActionResolver.CancelAction(){
             if (!_isPlaying) {
                 return;
             }
 
-            StopActionInternal();
+            CancelActionInternal();
         }
 
         /// <summary>
@@ -118,9 +134,16 @@ namespace GameFramework.ActorSystems {
         }
 
         /// <summary>
-        /// アクションの再生コルーチン
+        /// アクションの遷移
         /// </summary>
-        protected virtual void StopActionInternal() {
+        protected virtual bool MoveNextInternal(object[] args) {
+            return false;
+        }
+
+        /// <summary>
+        /// アクションのキャンセル処理
+        /// </summary>
+        protected virtual void CancelActionInternal() {
         }
     }
 }

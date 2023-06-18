@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GameFramework.Core;
-using GameFramework.CoroutineSystems;
 using UnityEngine;
 using Coroutine = GameFramework.CoroutineSystems.Coroutine;
 
@@ -12,9 +11,9 @@ namespace GameFramework.ActorSystems {
     /// </summary>
     public class ActorActionPlayer : IDisposable {
         /// <summary>
-        /// 再生管理用ハンドラ
+        /// 再生管理用ハンドル
         /// </summary>
-        public struct Handle : IProcess {
+        public struct Handle : IProcess, IDisposable {
             private readonly PlayingInfo _playingInfo;
 
             /// <summary>有効なハンドルか</summary>
@@ -49,14 +48,37 @@ namespace GameFramework.ActorSystems {
             }
 
             /// <summary>
-            /// 停止
+            /// 廃棄時処理
             /// </summary>
-            public void Stop() {
+            public void Dispose() {
                 if (!IsValid) {
                     return;
                 }
                 
-                _playingInfo.Stop();
+                CancelAction();
+            }
+            
+            /// <summary>
+            /// アクションを次に遷移
+            /// </summary>
+            /// <returns>遷移に成功したか</returns>
+            public bool NextAction(params object[] args) {
+                if (!IsValid) {
+                    return false;
+                }
+                
+                return _playingInfo.NextAction(args);
+            }
+
+            /// <summary>
+            /// アクションのキャンセル
+            /// </summary>
+            public void CancelAction() {
+                if (!IsValid) {
+                    return;
+                }
+                
+                _playingInfo.CancelAction();
             }
         }
 
@@ -74,9 +96,9 @@ namespace GameFramework.ActorSystems {
             /// <summary>実行エラー</summary>
             public Exception Exception { get; private set; }
             /// <summary>実行用Resolver</summary>
-            public IActorActionResolver Resolver { get; }
+            private IActorActionResolver Resolver { get; set; }
             /// <summary>実行用Action</summary>
-            public IActorAction Action { get; }
+            private IActorAction Action { get; set; }
 
             /// <summary>
             /// コンストラクタ
@@ -108,20 +130,35 @@ namespace GameFramework.ActorSystems {
                     Exception = exception;
                     Debug.LogException(exception);
                     _coroutine = null;
+                    Resolver = null;
+                    Action = null;
                     _onFinishAction?.Invoke();
                 }
             }
 
             /// <summary>
-            /// 停止処理
+            /// アクションを次に遷移させる
             /// </summary>
-            public void Stop() {
+            public bool NextAction(object[] args) {
+                if (!IsValid) {
+                    return false;
+                }
+
+                return Resolver.NextAction(args);
+            }
+
+            /// <summary>
+            /// アクションのキャンセル
+            /// </summary>
+            public void CancelAction() {
                 if (!IsValid) {
                     return;
                 }
                 
-                Resolver.StopAction();
+                Resolver.CancelAction();
                 _coroutine = null;
+                Resolver = null;
+                Action = null;
                 _onFinishAction?.Invoke();
             }
         }
@@ -149,7 +186,7 @@ namespace GameFramework.ActorSystems {
 
             _disposed = true;
             if (_playingInfo != null) {
-                _playingInfo.Stop();
+                _playingInfo.CancelAction();
                 _playingInfo = null;
             }
             _resolvers.Clear();
@@ -225,7 +262,7 @@ namespace GameFramework.ActorSystems {
         /// <summary>
         /// Actionの再生ルーチン
         /// </summary>
-        public Handle Play(IActorAction action, Action onFinishAction, params object[] args) {
+        public Handle Play(IActorAction action, Action onFinishAction = null, params object[] args) {
             if (_disposed) {
                 Debug.LogWarning("Player is disposed.");
                 return new Handle();
@@ -233,7 +270,7 @@ namespace GameFramework.ActorSystems {
             
             // 既に再生中の物があれば停止する
             if (_playingInfo != null) {
-                _playingInfo.Stop();
+                _playingInfo.CancelAction();
                 _playingInfo = null;
             }
             
@@ -246,8 +283,8 @@ namespace GameFramework.ActorSystems {
 
             // Actionの再生
             var coroutine = new Coroutine(foundResolver.PlayActionRoutine(action, args));
-            var playingInfo = new PlayingInfo(action, foundResolver, coroutine, () => onFinishAction?.Invoke());
-            return new Handle(playingInfo);
+            _playingInfo = new PlayingInfo(action, foundResolver, coroutine, () => onFinishAction?.Invoke());
+            return new Handle(_playingInfo);
         }
 
         /// <summary>

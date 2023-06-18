@@ -88,11 +88,17 @@ namespace GameFramework.CoroutineSystems {
                 return completionSource.Task;
             }
             
-            cancellationToken.Register(() => completionSource.TrySetCanceled());
+            var registration = cancellationToken.Register(() => completionSource.TrySetCanceled());
 
             source.StartCoroutine(enumerator, () => { completionSource.TrySetResult(); },
-                () => { completionSource.TrySetCanceled(); },
-                exception => { completionSource.TrySetException(exception); }, cancellationToken);
+                () => {
+                    completionSource.TrySetCanceled();
+                    registration.Dispose();
+                },
+                exception => {
+                    completionSource.TrySetException(exception);
+                    registration.Dispose();
+                }, cancellationToken);
 
             return completionSource.Task;
         }
