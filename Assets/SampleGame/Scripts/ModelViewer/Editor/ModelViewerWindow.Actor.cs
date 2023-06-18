@@ -69,7 +69,7 @@ namespace SampleGame.ModelViewer.Editor {
                                 
                             GUI.color = currentAdditive ? Color.green : Color.gray;
                             if (GUILayout.Button("Add", GUILayout.Width(100))) {
-                                actorModel.ChangeAdditiveClip(index);
+                                actorModel.ToggleAdditiveClip(index);
                             }
                         }
                     });

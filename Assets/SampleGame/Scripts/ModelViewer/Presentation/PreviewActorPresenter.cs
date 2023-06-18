@@ -62,6 +62,14 @@ namespace SampleGame.ModelViewer {
             if (Keyboard.current[Key.Space].wasPressedThisFrame) {
                 _actor.ChangeMotion(_model.CurrentAnimationClip.Value);
             }
+            
+            // モーションのIndex更新
+            if (Keyboard.current[Key.UpArrow].wasPressedThisFrame) {
+                _model.ChangeClip((_model.CurrentAnimationClipIndex - 1 + _model.AnimationClipCount) % _model.AnimationClipCount);
+            }
+            if (Keyboard.current[Key.DownArrow].wasPressedThisFrame) {
+                _model.ChangeClip((_model.CurrentAnimationClipIndex + 1) % _model.AnimationClipCount);
+            }
         }
     }
 }

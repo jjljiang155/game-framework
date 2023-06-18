@@ -173,4 +173,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _boneRoot: {fileID: 6042716972912986426}
-  _jobSortingOrder: 500
+  _jobSortingOrder: 1500
