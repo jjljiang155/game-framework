@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GameFramework.Core;
 using UniRx;
+using UnityEditor;
 using UnityEngine;
 
 namespace SampleGame.ModelViewer.Editor {
@@ -72,13 +73,15 @@ namespace SampleGame.ModelViewer.Editor {
                     if (!_meshAvatarFoldoutLists.TryGetValue(key, out var list)) {
                         continue;
                     }
+
+                    GUI.color = prevColor;
                     
                     var prefabs = _meshAvatarPrefabLists[key];
                     list.OnGUI(prefabs, (prefab, index) => {
                         model.CurrentMeshAvatars.TryGetValue(key, out var currentPrefab);
                         var current = currentPrefab == prefab;
-                        
                         GUI.color = current ? Color.green : Color.gray;
+                        
                         if (prefab != null) {
                             if (GUILayout.Button(prefab.name)) {
                                 model.ChangeMeshAvatar(key, index);

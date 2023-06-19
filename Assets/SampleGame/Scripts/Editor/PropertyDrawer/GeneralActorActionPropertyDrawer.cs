@@ -31,7 +31,7 @@ namespace SampleGame.Editor {
                 using (var scope = new EditorGUI.ChangeCheckScope()) {
                     EditorGUI.PropertyField(rect, actionTypeProp);
                     if (scope.changed) {
-                        ClearActionProperties(property, actionType);
+                        // todo:参照の整理は今後したい
                     }
                 }
 
@@ -95,39 +95,6 @@ namespace SampleGame.Editor {
             }
 
             return null;
-        }
-
-        /// <summary>
-        /// ActionPropertyの中身をクリア
-        /// </summary>
-        private void ClearActionProperties(SerializedProperty property, GeneralActorAction.ActionType ignoreActionType) {
-            void Clear(SerializedProperty prop) {
-                if (prop == null) {
-                    return;
-                }
-
-                // sequenceClipsを全部クリア
-                var sequenceClipsProp = prop.FindPropertyRelative("sequenceClips");
-                if (sequenceClipsProp != null) {
-                    sequenceClipsProp.arraySize = 0;
-                }
-
-                // 参照型は全部クリア
-                while (prop.NextVisible(false)) {
-                    if (prop.propertyType == SerializedPropertyType.ObjectReference) {
-                        prop.objectReferenceValue = null;
-                    }
-                }
-            }
-
-            var types = (GeneralActorAction.ActionType[])Enum.GetValues(typeof(GeneralActorAction.ActionType));
-            foreach (var type in types) {
-                if (type == ignoreActionType) {
-                    continue;
-                }
-
-                Clear(GetActionProperty(property, type));
-            }
         }
     }
 }
