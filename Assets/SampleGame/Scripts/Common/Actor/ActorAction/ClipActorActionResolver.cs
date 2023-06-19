@@ -34,7 +34,7 @@ namespace SampleGame {
         protected override IEnumerator PlayActionRoutineInternal(ClipActorAction actionClip, object[] args) {
             // クリップを再生する
             _motionController.Player.Change(actionClip.animationClip, actionClip.inBlend);
-            
+
             // シーケンス再生
             foreach (var clip in actionClip.sequenceClips) {
                 _sequenceHandles.Add(_sequenceController.Play(clip));
@@ -47,7 +47,7 @@ namespace SampleGame {
             else {
                 yield return new WaitForSeconds(actionClip.animationClip.length);
             }
-            
+
             _sequenceHandles.Clear();
         }
 
@@ -58,6 +58,8 @@ namespace SampleGame {
             foreach (var handle in _sequenceHandles) {
                 _sequenceController.Stop(handle);
             }
+
+            _sequenceHandles.Clear();
         }
     }
 }
