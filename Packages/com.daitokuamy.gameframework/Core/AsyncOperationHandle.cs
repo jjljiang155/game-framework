@@ -30,10 +30,12 @@ namespace GameFramework.Core {
     public class AsyncOperator {
         // 正常終了か
         public bool IsCompleted { get; private set; }
-        // エラー終了か
+        // エラー内容
         public Exception Exception { get; private set; }
+        // エラー終了か
+        public bool IsError => Exception != null;
         // 完了しているか
-        public bool IsDone => IsCompleted || Exception != null;
+        public bool IsDone => IsCompleted || IsError;
 
         // 完了通知イベント
         public event Action OnCompletedEvent;
@@ -96,10 +98,12 @@ namespace GameFramework.Core {
         public T Result { get; private set; }
         // 正常終了か
         public bool IsCompleted { get; private set; }
-        // エラー終了か
+        // エラー内容
         public Exception Exception { get; private set; }
+        // エラー終了か
+        public bool IsError => Exception != null;
         // 完了しているか
-        public bool IsDone => IsCompleted || Exception != null;
+        public bool IsDone => IsCompleted || IsError;
 
         // 完了通知イベント
         public event Action<T> OnCompletedEvent;
@@ -163,6 +167,8 @@ namespace GameFramework.Core {
 
         // 完了しているか
         public bool IsDone => _asyncOperator == null || _asyncOperator.IsDone;
+        // エラー終了か
+        public bool IsError => _asyncOperator != null && _asyncOperator.IsError;
         // キャンセル時のエラー
         public Exception Exception => _asyncOperator?.Exception;
 
@@ -217,6 +223,8 @@ namespace GameFramework.Core {
         public T Result => _asyncOperator != null ? _asyncOperator.Result : default;
         // 完了しているか
         public bool IsDone => _asyncOperator == null || _asyncOperator.IsDone;
+        // エラー終了か
+        public bool IsError => _asyncOperator != null && _asyncOperator.IsError;
         // キャンセル時のエラー
         public Exception Exception => _asyncOperator?.Exception;
 
