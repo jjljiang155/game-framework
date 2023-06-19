@@ -13,7 +13,10 @@ namespace GameFramework.Core {
         /// </summary>
         public static CancellationToken ToCancellationToken(this IScope source) {
             var cts = new CancellationTokenSource();
-            source.OnExpired += () => { cts.Cancel(); };
+            source.OnExpired += () => {
+                cts.Cancel();
+                cts.Dispose();
+            };
             return cts.Token;
         }
 

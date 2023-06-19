@@ -1,12 +1,17 @@
 using System;
+using System.Threading;
 
 namespace GameFramework.Core {
     /// <summary>
     /// スコープ管理用インターフェース
     /// </summary>
     public class DisposableScope : IScope, IDisposable {
+        private CancellationTokenSource _cancellationTokenSource = new();
+        
         // 廃棄済みか
         public bool Disposed { get; private set; }
+        // キャンセルハンドリング用トークン
+        public CancellationToken Token => _cancellationTokenSource.Token;
 
         // スコープ終了通知
         public event Action OnExpired;
@@ -21,6 +26,8 @@ namespace GameFramework.Core {
 
             OnExpired?.Invoke();
             OnExpired = null;
+            _cancellationTokenSource.Cancel();
+            _cancellationTokenSource = new CancellationTokenSource();
         }
 
         /// <summary>
@@ -34,6 +41,9 @@ namespace GameFramework.Core {
             Disposed = true;
             OnExpired?.Invoke();
             OnExpired = null;
+            _cancellationTokenSource.Cancel();
+            _cancellationTokenSource.Dispose();
+            _cancellationTokenSource = null;
         }
     }
 }
