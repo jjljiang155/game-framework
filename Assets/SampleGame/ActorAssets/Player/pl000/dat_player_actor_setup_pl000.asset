@@ -15,19 +15,68 @@ MonoBehaviour:
   cameraGroupPrefab: {fileID: 2746645614848940905, guid: d099bcfb506394858a1a5a3a298441f8, type: 3}
   controller: {fileID: 9100000, guid: 17ca755ec5a14d442a85f9de63861ae8, type: 2}
   vibrateClip: {fileID: 1453985722396304077, guid: 6d57102141fc7184db95eafa963b4572, type: 3}
+  generalActions:
+  - actionType: 1
+    clipActorAction:
+      animationClip: {fileID: 0}
+      inBlend: 0
+      sequenceClips: []
+    sequentialClipActorAction:
+      clipInfos:
+      - animationClip: {fileID: 3568365031385313668, guid: 59c7dab75889cc747a38565aacf425cb, type: 3}
+        inBlend: 0.1
+        sequenceClips:
+        - {fileID: 11400000, guid: 89c75680f4809c5419fbefab62124403, type: 2}
+      - animationClip: {fileID: -3357637877411646666, guid: b89157ae667535c4480304ff481b791b, type: 3}
+        inBlend: 0.1
+        sequenceClips: []
+      - animationClip: {fileID: 2395352123840112364, guid: eea3a4476bab05b458d87a5b376889c8, type: 3}
+        inBlend: 0.1
+        sequenceClips: []
+    controllerActorAction:
+      controller: {fileID: 9100000, guid: 54a61e36530751f4389491ea0b31ee7d, type: 2}
+      inBlend: 0
+      lastStateName: 
+      sequenceClips:
+      - {fileID: 11400000, guid: 89c75680f4809c5419fbefab62124403, type: 2}
+    timelineActorAction:
+      timelineAsset: {fileID: 0}
+      actorTrackName: 
+      sequenceClips: []
+  - actionType: 2
+    clipActorAction:
+      animationClip: {fileID: 0}
+      inBlend: 0
+      sequenceClips: []
+    sequentialClipActorAction:
+      clipInfos: []
+    controllerActorAction:
+      controller: {fileID: 9100000, guid: c42da2c5bb989034ca222924a5bdc560, type: 2}
+      inBlend: 0
+      lastStateName: 
+      sequenceClips:
+      - {fileID: 11400000, guid: 6ad7d7fc7688a5946af987dce5a31d78, type: 2}
+    timelineActorAction:
+      timelineAsset: {fileID: 0}
+      actorTrackName: 
+      sequenceClips: []
+  - actionType: 2
+    clipActorAction:
+      animationClip: {fileID: 0}
+      inBlend: 0
+      sequenceClips: []
+    sequentialClipActorAction:
+      clipInfos: []
+    controllerActorAction:
+      controller: {fileID: 9100000, guid: 2d2f8e95c5869e345ad877fe477e45f9, type: 2}
+      inBlend: 0
+      lastStateName: 
+      sequenceClips:
+      - {fileID: 11400000, guid: c0aee90ae5b952049b5561ddc4f8e0ad, type: 2}
+    timelineActorAction:
+      timelineAsset: {fileID: 0}
+      actorTrackName: 
+      sequenceClips: []
   angularVelocity: 360
-  bulletPrefab: {fileID: 6348469947777406372, guid: 62f1c922c68302944a70560f3ed8b73f, type: 3}
+  bulletPrefab: {fileID: 7681070998809717475, guid: 826e7461ffcb845a2b8402f11409e321, type: 3}
   auraPrefab: {fileID: 164126522019934283, guid: 2fd65f5e89652d04eaddcdd082f96f42, type: 3}
-  actions:
-  - animationClip: {fileID: 1453985722396304077, guid: 6d57102141fc7184db95eafa963b4572, type: 3}
-    inBlend: 0
-    sequenceClips:
-    - {fileID: 11400000, guid: 89c75680f4809c5419fbefab62124403, type: 2}
-  - animationClip: {fileID: -1778816102765906175, guid: 32ed0de2e84ee9540870e3c35b13272c, type: 3}
-    inBlend: 0
-    sequenceClips:
-    - {fileID: 11400000, guid: 6ad7d7fc7688a5946af987dce5a31d78, type: 2}
-  - animationClip: {fileID: -670441952743862688, guid: e85eabbd59e479e48a4b8d0cb836f2e3, type: 3}
-    inBlend: 0
-    sequenceClips:
-    - {fileID: 11400000, guid: c0aee90ae5b952049b5561ddc4f8e0ad, type: 2}

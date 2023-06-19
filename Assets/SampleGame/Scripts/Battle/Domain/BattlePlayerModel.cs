@@ -14,7 +14,7 @@ namespace SampleGame.Battle {
         private Subject<(BattlePlayerModel, int)> _onDamagedSubject = new();
         private Subject<BattlePlayerModel> _onUpdatedSubject = new();
         private Subject<BattlePlayerModel> _onDeadSubject = new();
-        private Subject<(BattlePlayerModel, IActorAction, int)> _onAttackSubject = new();
+        private Subject<(BattlePlayerModel, int)> _onAttackSubject = new();
 
         public string Name { get; private set; } = "";
         public string AssetKey { get; private set; } = "";
@@ -34,7 +34,7 @@ namespace SampleGame.Battle {
         /// <summary>死亡通知</summary>
         public IObservable<BattlePlayerModel> OnDeadSubject => _onDeadSubject;
         /// <summary>攻撃発生通知</summary>
-        public IObservable<(BattlePlayerModel, IActorAction, int)> OnAttackSubject => _onAttackSubject;
+        public IObservable<(BattlePlayerModel, int)> OnAttackSubject => _onAttackSubject;
 
         /// <summary>
         /// 値の更新
@@ -76,11 +76,11 @@ namespace SampleGame.Battle {
                 return;
             }
 
-            if (index < 0 || index >= ActorModel.SetupData.actions.Length) {
+            if (index < 0 || index >= ActorModel.SetupData.generalActions.Length) {
                 return;
             }
             
-            _onAttackSubject.OnNext((this, ActorModel.SetupData.actions[index], index));
+            _onAttackSubject.OnNext((this, index));
         }
 
         /// <summary>

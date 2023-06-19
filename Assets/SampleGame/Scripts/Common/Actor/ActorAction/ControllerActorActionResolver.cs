@@ -14,7 +14,7 @@ namespace SampleGame {
         private readonly SequenceController _sequenceController;
 
         // 再生中のSequenceHandle
-        private List<SequenceHandle> _sequenceHandles = new();
+        private readonly List<SequenceHandle> _sequenceHandles = new();
 
         /// <summary>
         /// コンストラクタ

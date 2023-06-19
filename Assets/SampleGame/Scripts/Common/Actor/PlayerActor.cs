@@ -10,6 +10,7 @@ using GameFramework.ActorSystems;
 using GameFramework.PlayableSystems;
 using UniRx;
 using UnityEngine;
+using UnityEngine.Playables;
 
 namespace SampleGame {
     /// <summary>
@@ -24,6 +25,10 @@ namespace SampleGame {
         private SequenceController _sequenceController;
         // AnimatorController制御用
         private AnimatorControllerPlayableProvider _basePlayableProvider;
+        // Timeline再生用
+        private PlayableDirector _playableDirector;
+        // Animator
+        private Animator _animator;
         // 現在のステータス名
         private string _currentStatus = "";
         // ステータスリスナー
@@ -49,6 +54,8 @@ namespace SampleGame {
             : base(body) {
             Data = setupData;
             _statusEventListener = body.GetComponent<StatusEventListener>();
+            _playableDirector = body.GetComponent<PlayableDirector>();
+            _animator = body.GetComponent<Animator>();
             _motionController = body.GetController<MotionController>();
             _coroutineRunner = new CoroutineRunner();
             _sequenceController = new SequenceController();
@@ -88,13 +95,13 @@ namespace SampleGame {
         public async UniTask PlayActionAsync(int index, CancellationToken ct) {
             ct.ThrowIfCancellationRequested();
 
-            if (index < 0 || index >= Data.actions.Length) {
+            if (index < 0 || index >= Data.generalActions.Length) {
                 Debug.LogWarning($"Invalid action index. [{index}]");
                 return;
             }
 
             IEnumerator Routine() {
-                var handle = _actionPlayer.Play(Data.actions[index], ChangeDefaultMotion);
+                var handle = _actionPlayer.Play(Data.generalActions[index].GetAction(), ChangeDefaultMotion);
                 yield return handle;
             }
 
@@ -143,6 +150,9 @@ namespace SampleGame {
             // ActionPlayer初期化
             _actionPlayer = new ActorActionPlayer(Body.LayeredTime);
             _actionPlayer.AddResolver(new ClipActorActionResolver(_motionController, _sequenceController));
+            _actionPlayer.AddResolver(new SequentialClipActorActionResolver(_motionController, _sequenceController));
+            _actionPlayer.AddResolver(new ControllerActorActionResolver(_motionController, _sequenceController));
+            _actionPlayer.AddResolver(new TimelineActorActionResolver(_playableDirector, _animator, _sequenceController));
             
             // Status変化の監視
             _statusEventListener.EnterSubject

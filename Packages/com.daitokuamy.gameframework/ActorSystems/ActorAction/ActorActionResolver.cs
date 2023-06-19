@@ -112,7 +112,7 @@ namespace GameFramework.ActorSystems {
                 return false;
             }
 
-            return MoveNextInternal(args);
+            return NextActionInternal(args);
         }
         
         /// <summary>
@@ -136,7 +136,7 @@ namespace GameFramework.ActorSystems {
         /// <summary>
         /// アクションの遷移
         /// </summary>
-        protected virtual bool MoveNextInternal(object[] args) {
+        protected virtual bool NextActionInternal(object[] args) {
             return false;
         }
 

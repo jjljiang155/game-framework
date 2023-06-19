@@ -16,7 +16,7 @@ namespace SampleGame {
         private readonly SequenceController _sequenceController;
 
         // 再生中のSequenceHandle
-        private List<SequenceHandle> _sequenceHandles = new();
+        private readonly List<SequenceHandle> _sequenceHandles = new();
 
         /// <summary>
         /// コンストラクタ
@@ -31,21 +31,21 @@ namespace SampleGame {
         /// <summary>
         /// アクションの再生コルーチン
         /// </summary>
-        protected override IEnumerator PlayActionRoutineInternal(ClipActorAction actionClip, object[] args) {
+        protected override IEnumerator PlayActionRoutineInternal(ClipActorAction action, object[] args) {
             // クリップを再生する
-            _motionController.Player.Change(actionClip.animationClip, actionClip.inBlend);
+            _motionController.Player.Change(action.animationClip, action.inBlend);
 
             // シーケンス再生
-            foreach (var clip in actionClip.sequenceClips) {
+            foreach (var clip in action.sequenceClips) {
                 _sequenceHandles.Add(_sequenceController.Play(clip));
             }
 
             // クリップが流れるのを待つ
             if (LayeredTime != null) {
-                yield return LayeredTime.WaitForSeconds(actionClip.animationClip.length);
+                yield return LayeredTime.WaitForSeconds(action.animationClip.length);
             }
             else {
-                yield return new WaitForSeconds(actionClip.animationClip.length);
+                yield return new WaitForSeconds(action.animationClip.length);
             }
 
             _sequenceHandles.Clear();

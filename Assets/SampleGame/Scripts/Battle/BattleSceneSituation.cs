@@ -14,6 +14,7 @@ using GameFramework.VfxSystems;
 using UniRx;
 using UnityEngine;
 using SampleGame.Battle;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using Component = UnityEngine.Component;
 
@@ -31,6 +32,7 @@ namespace SampleGame {
             /// </summary>
             public void Build(IBody body, GameObject gameObject) {
                 RequireComponent<StatusEventListener>(gameObject);
+                RequireComponent<PlayableDirector>(gameObject);
             }
 
             private void RequireComponent<T>(GameObject gameObject)

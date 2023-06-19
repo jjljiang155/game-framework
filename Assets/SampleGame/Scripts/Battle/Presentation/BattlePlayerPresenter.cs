@@ -63,7 +63,7 @@ namespace SampleGame.Battle {
             _model.OnAttackSubject
                 .TakeUntil(scope)
                 .Subscribe(x => {
-                    _actor.PlayActionAsync(x.Item3, ct).Forget();
+                    _actor.PlayActionAsync(x.Item2, ct).Forget();
                 });
             
             // ダメージ再生
@@ -80,7 +80,7 @@ namespace SampleGame.Battle {
 
             //-- 入力系
             // 攻撃
-            var actions = _model.ActorModel.SetupData.actions;
+            var actions = _model.ActorModel.SetupData.generalActions;
             input.AttackSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
