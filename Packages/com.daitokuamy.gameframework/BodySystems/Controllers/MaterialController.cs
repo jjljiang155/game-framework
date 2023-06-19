@@ -57,6 +57,13 @@ namespace GameFramework.BodySystems {
             var controlType = MaterialInstance.ControlType.Clone;
 #endif
 
+#if DISABLE_MATERIAL_PROPERTY_BLOCK
+            // MaterialPropertyBlock使用禁止
+            if (controlType == MaterialInstance.ControlType.PropertyBlock) {
+                controlType = MaterialInstance.ControlType.Clone;
+            }
+#endif
+
             var partsList = Body.GetComponentsInChildren<MaterialParts>(true);
             for (var i = 0; i < partsList.Length; i++) {
                 var parts = partsList[i];
