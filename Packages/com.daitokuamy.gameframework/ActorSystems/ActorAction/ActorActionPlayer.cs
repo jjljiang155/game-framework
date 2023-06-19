@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GameFramework.Core;
+using UnityEditor.PackageManager;
 using UnityEngine;
 using Coroutine = GameFramework.CoroutineSystems.Coroutine;
 
@@ -22,6 +23,9 @@ namespace GameFramework.ActorSystems {
             public bool IsPlaying => _playingInfo != null && _playingInfo.IsPlaying;
             /// <summary>実行エラーか</summary>
             public Exception Exception => _playingInfo?.Exception;
+            /// <summary>再生に使っているResolver</summary>
+            public IActorActionResolver Resolver => _playingInfo?.Resolver;
+            
             /// <summary>未使用</summary>
             object IEnumerator.Current => null;
             /// <summary>完了しているか</summary>
@@ -96,7 +100,7 @@ namespace GameFramework.ActorSystems {
             /// <summary>実行エラー</summary>
             public Exception Exception { get; private set; }
             /// <summary>実行用Resolver</summary>
-            private IActorActionResolver Resolver { get; set; }
+            public IActorActionResolver Resolver { get; private set; }
             /// <summary>実行用Action</summary>
             private IActorAction Action { get; set; }
 
@@ -121,18 +125,14 @@ namespace GameFramework.ActorSystems {
                 try {
                     // コルーチン実行
                     if (!((IEnumerator)_coroutine).MoveNext()) {
-                        _coroutine = null;
-                        _onFinishAction?.Invoke();
+                        FinishAction();
                     }
                 }
                 catch (Exception exception) {
                     // エラー発生
                     Exception = exception;
                     Debug.LogException(exception);
-                    _coroutine = null;
-                    Resolver = null;
-                    Action = null;
-                    _onFinishAction?.Invoke();
+                    FinishAction();
                 }
             }
 
@@ -156,10 +156,18 @@ namespace GameFramework.ActorSystems {
                 }
                 
                 Resolver.CancelAction();
+                FinishAction();
+            }
+
+            /// <summary>
+            /// Actionの終了処理
+            /// </summary>
+            private void FinishAction() {
                 _coroutine = null;
                 Resolver = null;
                 Action = null;
                 _onFinishAction?.Invoke();
+                _onFinishAction = null;
             }
         }
 
